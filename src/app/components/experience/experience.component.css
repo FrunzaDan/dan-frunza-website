@@ -1,9 +1,13 @@
-/* Logos share one height so wide and square ones carry the same weight. */
+/* Logos share one height so wide and square ones carry the same weight.
+   On narrow screens the left column can be thinner than a wide wordmark, so
+   the logo is also capped at the column's width and scaled down inside its
+   box, kept against the timeline (right edge) instead of crossing it. */
 .company-logo {
   height: 2.5rem;
   width: auto;
-  max-width: 12rem;
+  max-width: min(12rem, 100%);
   object-fit: contain;
+  object-position: right center;
 }
 
 /* Long university names break into even lines instead of leaving one word
