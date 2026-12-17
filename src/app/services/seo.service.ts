@@ -5,6 +5,9 @@ import { Meta } from '@angular/platform-browser';
 /** Where the site is published; canonical links and social previews point here. */
 export const SITE_URL = 'https://dan-frunza.web.app';
 
+/** The schema.org `@id` of Dan, so structured data on any page can name him as the same person. */
+export const PERSON_ID = `${SITE_URL}/#person`;
+
 export interface SeoMetaConfig {
   description: string;
   /** The page's path, such as `/404`. */

@@ -1,8 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_URL, SeoService } from '../../services/seo.service';
-
-const PERSON_ID = `${SITE_URL}/#person`;
+import { PERSON_ID, SITE_URL, SeoService } from '../../services/seo.service';
 
 /** Tells search engines this page is Dan's profile, on his website. */
 const PROFILE_STRUCTURED_DATA = {
@@ -33,9 +31,8 @@ const PROFILE_STRUCTURED_DATA = {
       jobTitle: '.NET & Angular Developer',
       description:
         'Software developer based in Sibiu, Romania, building web applications with .NET and Angular.',
-      image: `${SITE_URL}/assets/images/DanFrunza.png`,
+      image: `${SITE_URL}/assets/images/DanFrunza.webp`,
       url: SITE_URL,
-      email: 'mailto:frunzadan96@gmail.com',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Sibiu',

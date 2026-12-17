@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { SeoService } from '../../services/seo.service';
+import { PERSON_ID, SITE_URL, SeoService } from '../../services/seo.service';
 
 interface ProjectFeature {
   readonly title: string;
@@ -435,6 +435,37 @@ export class ProjectsComponent implements OnInit {
       description:
         'Projects built by Dan Frunza with Angular, .NET and Python, with live demos and source code.',
       path: '/projects',
+      structuredData: this.structuredData(),
     });
+  }
+
+  /** Lists every project for search engines, each with its source code, as Dan's work. */
+  private structuredData(): object {
+    const url = `${SITE_URL}/projects`;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${url}#page`,
+      url,
+      name: 'Projects - Dan Frunza',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: this.projects.map((project, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'SoftwareSourceCode',
+            name: project.name,
+            description: project.description,
+            codeRepository: project.codeUrl,
+            url: project.demoUrl ?? project.codeUrl,
+            image: SITE_URL + project.images[0],
+            keywords: project.tech.join(', '),
+            author: { '@type': 'Person', '@id': PERSON_ID, name: 'Dan Frunza' },
+          },
+        })),
+      },
+    };
   }
 }

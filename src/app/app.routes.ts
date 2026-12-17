@@ -14,7 +14,7 @@ export const routes: Routes = [
       import('./components/projects/projects.component').then(
         (m) => m.ProjectsComponent,
       ),
-    title: 'Projects - Dan Frunza',
+    title: 'Projects - Dan Frunza, .NET & Angular Developer',
   },
   {
     path: 'experience',
@@ -22,7 +22,7 @@ export const routes: Routes = [
       import('./components/experience/experience.component').then(
         (m) => m.ExperienceComponent,
       ),
-    title: 'Experience - Dan Frunza',
+    title: 'Experience - Dan Frunza, .NET & Angular Developer',
   },
   {
     path: 'contact',
@@ -30,7 +30,7 @@ export const routes: Routes = [
       import('./components/contact/contact.component').then(
         (m) => m.ContactComponent,
       ),
-    title: 'Contact - Dan Frunza',
+    title: 'Contact - Dan Frunza, .NET & Angular Developer',
   },
   {
     path: '404',
