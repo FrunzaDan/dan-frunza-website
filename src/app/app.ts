@@ -1,5 +1,12 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, DOCUMENT, PLATFORM_ID, inject } from '@angular/core';
+import {
+  Component,
+  DOCUMENT,
+  Injector,
+  PLATFORM_ID,
+  afterNextRender,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
@@ -15,6 +22,7 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 export class App {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly injector = inject(Injector);
 
   constructor() {
     // After every navigation but the first, move focus to the new page's heading
@@ -25,7 +33,13 @@ export class App {
         skip(1),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.focusMainHeading());
+      // NavigationEnd fires before the new page has rendered (and, with
+      // View Transitions, before the old one is gone), so wait for the render.
+      .subscribe(() =>
+        afterNextRender(() => this.focusMainHeading(), {
+          injector: this.injector,
+        }),
+      );
   }
 
   /**

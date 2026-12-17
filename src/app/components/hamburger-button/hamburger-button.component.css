@@ -1,62 +1,55 @@
-/* Only shown on phones; the navbar is always expanded from 576px up. */
-.navbar-toggler {
+/* Three red bars that turn into an X while the menu is open. Only shown on
+   phones; from 576px up the navbar is always expanded. Its own class rather
+   than Bootstrap's .navbar-toggler, so none of Bootstrap's toggler padding,
+   border or focus styles apply; the site's global focus ring does. */
+.hamburger {
+  /* Bars are --bar-h thick and --bar-gap apart, so the outer bars' centres
+     sit --bar-shift from the middle one's: moving them that far makes all
+     three cross at the button's centre. */
+  --bar-h: 4px;
+  --bar-gap: 6px;
+  --bar-shift: calc(var(--bar-h) + var(--bar-gap));
   display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--bar-gap);
+  /* 2rem bars plus this padding make a 56 x 48px button: above the 44px a
+     finger needs. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-3);
   border: 0;
   background: transparent;
   cursor: pointer;
 }
 
-.navbar-toggler:focus {
-  box-shadow: none;
-}
-
-/* Bootstrap's .navbar-toggler:focus removes the outline, which would also
-   hide the site's keyboard focus ring. */
-.navbar-toggler:focus-visible {
-  outline: 3px solid var(--main-red-color);
-  outline-offset: 2px;
-}
-
 @media (max-width: 575.98px) {
-  .navbar-toggler {
-    display: block;
+  .hamburger {
+    display: flex;
   }
 }
 
-/* Define the shape and color of the hamburger lines */
-.navbar-toggler span {
+.hamburger span {
   display: block;
+  width: 2rem;
+  height: var(--bar-h);
   background-color: var(--main-red-color);
-  height: 4px;
-  width: 32px;
-  margin-top: 6px;
-  margin-bottom: 6px;
-  position: relative;
-  left: 0;
-  opacity: 1;
-  transition: all var(--dur) ease-out;
-  transform-origin: center left;
+  transform-origin: center;
+  transition:
+    transform var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
 }
 
-.navbar-toggler span:nth-child(1) {
-  margin-top: 0.3em;
+.hamburger.open span:nth-child(1) {
+  transform: translateY(var(--bar-shift)) rotate(45deg);
 }
 
-/* Animate to X when open */
-.navbar-toggler.open span:nth-child(1) {
-  transform: translate(15%, -33%) rotate(45deg);
-}
-
-.navbar-toggler.open span:nth-child(2) {
+.hamburger.open span:nth-child(2) {
   opacity: 0;
+  transform: scaleX(0);
 }
 
-.navbar-toggler.open span:nth-child(3) {
-  transform: translate(15%, 33%) rotate(-45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .navbar-toggler span {
-    transition: none;
-  }
+.hamburger.open span:nth-child(3) {
+  transform: translateY(calc(-1 * var(--bar-shift))) rotate(-45deg);
 }

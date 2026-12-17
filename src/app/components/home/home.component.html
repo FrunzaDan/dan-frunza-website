@@ -1,9 +1,9 @@
 <div class="content-container">
   <div class="page-spine-divider" aria-hidden="true"></div>
-  <div class="container-fluid py-4">
-    <div class="row py-2">
-      <div class="col-sm-6 col-md-5 col-lg-5 py-2">
-        <div class="custom-card-primary w-100 custom-card-home-1 hero-card">
+  <div class="container-fluid page-pad">
+    <div class="row card-grid">
+      <div class="col-sm-6 col-md-5">
+        <div class="custom-card-primary custom-card-home-1 hero-card">
           <span class="no-margin"
             ><span
               class="brand-logo custom-img-home-logo-behind"
@@ -16,13 +16,13 @@
             width="660"
             height="981"
             fetchpriority="high"
-            class="custom-img-home-1 my-2"
+            class="custom-img-home-1"
           />
         </div>
       </div>
-      <div class="col-sm-6 col-md-7 col-lg-7 py-2">
+      <div class="col-sm-6 col-md-7">
         <div
-          class="custom-card-third w-100 custom-card-home-1 hero-card hero-card-second"
+          class="custom-card-third custom-card-home-1 hero-card hero-card-second"
         >
           <h1 class="custom-home-motto">
             <span class="visually-hidden">Dan Frunza: </span>Growing ideas<br />into
@@ -30,10 +30,11 @@
           </h1>
         </div>
       </div>
-    </div>
-    <div class="row py-2">
-      <div class="col-12 py-2">
-        <div class="custom-card-primary w-100 custom-card-about scroll-reveal">
+
+      <div class="col-12">
+        <div
+          class="custom-card-primary card-padded custom-card-about scroll-reveal"
+        >
           <div class="about-shape" aria-hidden="true"></div>
           <div class="about-content">
             <h2 class="card-title">About Me</h2>
@@ -47,11 +48,10 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="row py-2">
-      <div class="col-12 py-2">
+
+      <div class="col-12">
         <div
-          class="custom-card-primary w-100 custom-card-about custom-card-about-mirror scroll-reveal"
+          class="custom-card-primary card-padded custom-card-about custom-card-about-mirror scroll-reveal"
         >
           <div class="about-shape" aria-hidden="true"></div>
           <div class="about-content">
@@ -64,12 +64,11 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="row py-2">
-      <div class="col-sm-4 py-2 scroll-reveal">
+
+      <div class="col-md-4 scroll-reveal" style="--i: 0">
         <a
           routerLink="/projects"
-          class="custom-card-primary w-100 hover-card custom-home-tile"
+          class="custom-card-primary card-padded hover-card custom-home-tile"
         >
           <span
             class="custom-home-tile-icon custom-home-tile-icon-projects"
@@ -79,10 +78,10 @@
           <p class="text-inside-description">A look at what I've built.</p>
         </a>
       </div>
-      <div class="col-sm-4 py-2 scroll-reveal">
+      <div class="col-md-4 scroll-reveal" style="--i: 1">
         <a
           routerLink="/experience"
-          class="custom-card-primary w-100 hover-card custom-home-tile"
+          class="custom-card-primary card-padded hover-card custom-home-tile"
         >
           <span
             class="custom-home-tile-icon custom-home-tile-icon-experience"
@@ -94,10 +93,10 @@
           </p>
         </a>
       </div>
-      <div class="col-sm-4 py-2 scroll-reveal">
+      <div class="col-md-4 scroll-reveal" style="--i: 2">
         <a
           routerLink="/contact"
-          class="custom-card-primary w-100 hover-card custom-home-tile"
+          class="custom-card-primary card-padded hover-card custom-home-tile"
         >
           <span
             class="custom-home-tile-icon custom-home-tile-icon-contact"

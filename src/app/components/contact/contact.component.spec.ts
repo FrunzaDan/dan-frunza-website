@@ -97,12 +97,63 @@ describe('ContactComponent', () => {
     });
   });
 
+  describe('validation messages', () => {
+    it('shows each message under its field and links it with aria-describedby', async () => {
+      await submitForm();
+
+      const input: HTMLInputElement =
+        fixture.nativeElement.querySelector('#contact-name');
+      const describedBy = input.getAttribute('aria-describedby');
+
+      expect(describedBy).toBe('contact-name-error');
+      expect(
+        fixture.nativeElement.querySelector(`#${describedBy}`).textContent,
+      ).toContain('Please enter your name.');
+    });
+  });
+
   describe('submitting', () => {
+    const submitButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('button[type="submit"]');
+    const okButton = (): HTMLButtonElement => dialog().querySelector('button')!;
+
     it('does not call the email service when the form is invalid', async () => {
       await submitForm();
 
       expect(sendEmailService.sendEmailJS).not.toHaveBeenCalled();
       expect(dialog().open).toBe(false);
+    });
+
+    it('keeps the popup open and shows the sending state until the email is sent', async () => {
+      let finishSending!: () => void;
+      sendEmailService.sendEmailJS.mockReturnValue(
+        new Promise<void>((resolve) => (finishSending = resolve)),
+      );
+      component.model.set(validForm);
+
+      await submitForm();
+
+      expect(component.status()).toBe('sending');
+      expect(dialog().open).toBe(true);
+      expect(dialog().textContent).toContain('Sending...');
+      expect(submitButton().disabled).toBe(true);
+      expect(submitButton().textContent).toContain('Sending');
+
+      // Neither OK nor Escape closes it yet.
+      expect(okButton().getAttribute('aria-disabled')).toBe('true');
+      okButton().click();
+      expect(dialog().open).toBe(true);
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog().dispatchEvent(cancel);
+      expect(cancel.defaultPrevented).toBe(true);
+
+      finishSending();
+      await fixture.whenStable();
+
+      expect(component.status()).toBe('sent');
+      expect(okButton().hasAttribute('aria-disabled')).toBe(false);
+      expect(submitButton().disabled).toBe(false);
+      expect(submitButton().textContent).toContain('Send Message');
     });
 
     it('shows a success message and resets the form when the email is sent', async () => {
@@ -114,7 +165,8 @@ describe('ContactComponent', () => {
       expect(sendEmailService.sendEmailJS).toHaveBeenCalledWith(validForm);
       expect(dialog().open).toBe(true);
       expect(component.emailPopUpHeader()).toBe('Hi, Jane Doe');
-      expect(component.emailPopUpParagraph()).toBe(
+      expect(component.status()).toBe('sent');
+      expect(dialog().textContent).toContain(
         'Your message was successfully sent!',
       );
       expect(component.model()).toEqual(emptyContactForm());
@@ -127,16 +179,21 @@ describe('ContactComponent', () => {
 
       await submitForm();
 
-      expect(component.emailPopUpParagraph()).toContain('Something went wrong');
+      expect(component.status()).toBe('error');
+      expect(dialog().textContent).toContain('Something went wrong');
       expect(component.model()).toEqual(validForm);
     });
 
-    it('closes the popup with the OK button', async () => {
+    it('closes the popup with the OK button or Escape once the email is sent', async () => {
       sendEmailService.sendEmailJS.mockResolvedValue(undefined);
       component.model.set(validForm);
       await submitForm();
 
-      dialog().querySelector('button')!.click();
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog().dispatchEvent(cancel);
+      expect(cancel.defaultPrevented).toBe(false);
+
+      okButton().click();
 
       expect(dialog().open).toBe(false);
     });

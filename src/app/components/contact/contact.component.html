@@ -1,9 +1,9 @@
 <section class="content-container" aria-labelledby="contact-heading">
   <div class="page-spine-divider" aria-hidden="true"></div>
-  <div class="container-fluid py-4">
-    <div class="row py-2">
-      <div class="col-sm-6 py-2">
-        <div class="custom-card-primary w-100 card-padded custom-card-contact">
+  <div class="container-fluid page-pad">
+    <div class="row card-grid">
+      <div class="col-md-6">
+        <div class="custom-card-primary card-padded custom-card-contact">
           <h1 id="contact-heading" class="card-title">Contact Me</h1>
           <p class="text-inside-description contact-card-subtitle">
             Have a project in mind or just want to say hi? Fill in the form
@@ -11,6 +11,7 @@
           </p>
 
           <form [formRoot]="contactForm" class="contact-form">
+            @let submitting = contactForm().submitting();
             @let name = contactForm.name();
             @let nameError = name.touched() && name.invalid();
             <div class="contact-form-field">
@@ -33,9 +34,15 @@
                 "
               />
               @if (nameError) {
-                <p class="contact-invalid-feedback" id="contact-name-error">
-                  {{ name.errors()[0].message }}
-                </p>
+                <div
+                  class="contact-feedback"
+                  animate.enter="feedback-enter"
+                  animate.leave="feedback-leave"
+                >
+                  <p class="contact-invalid-feedback" id="contact-name-error">
+                    {{ name.errors()[0]?.message }}
+                  </p>
+                </div>
               }
             </div>
 
@@ -61,9 +68,15 @@
                 "
               />
               @if (emailError) {
-                <p class="contact-invalid-feedback" id="contact-email-error">
-                  {{ email.errors()[0].message }}
-                </p>
+                <div
+                  class="contact-feedback"
+                  animate.enter="feedback-enter"
+                  animate.leave="feedback-leave"
+                >
+                  <p class="contact-invalid-feedback" id="contact-email-error">
+                    {{ email.errors()[0]?.message }}
+                  </p>
+                </div>
               }
             </div>
 
@@ -87,9 +100,15 @@
                 "
               />
               @if (phoneError) {
-                <p class="contact-invalid-feedback" id="contact-phone-error">
-                  {{ phone.errors()[0].message }}
-                </p>
+                <div
+                  class="contact-feedback"
+                  animate.enter="feedback-enter"
+                  animate.leave="feedback-leave"
+                >
+                  <p class="contact-invalid-feedback" id="contact-phone-error">
+                    {{ phone.errors()[0]?.message }}
+                  </p>
+                </div>
               }
             </div>
 
@@ -114,40 +133,109 @@
                 "
               ></textarea>
               @if (messageError) {
-                <p class="contact-invalid-feedback" id="contact-message-error">
-                  {{ message.errors()[0].message }}
-                </p>
+                <div
+                  class="contact-feedback"
+                  animate.enter="feedback-enter"
+                  animate.leave="feedback-leave"
+                >
+                  <p
+                    class="contact-invalid-feedback"
+                    id="contact-message-error"
+                  >
+                    {{ message.errors()[0]?.message }}
+                  </p>
+                </div>
               }
             </div>
 
             <button
               type="submit"
               class="btn-primary contact-submit"
-              [disabled]="contactForm().submitting()"
+              [disabled]="submitting"
             >
-              Send Message
+              @if (submitting) {
+                <span class="dots-loader" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                Sending…
+              } @else {
+                Send Message
+              }
             </button>
           </form>
 
+          <!-- Escape and OK can't close it while sending, so the result is
+               never missed. closedby="none" stops Escape in browsers that
+               support it; (cancel) covers the rest. -->
           <dialog
             #emailModal
-            class="send-email-modal"
+            class="send-email-modal dialog-animated card-padded"
             aria-labelledby="email-popup-text-header"
-            aria-describedby="email-popup-text-paragraph"
+            aria-describedby="email-popup-status"
+            [attr.closedby]="status() === 'sending' ? 'none' : null"
+            (cancel)="onModalCancel($event)"
           >
             <h2 id="email-popup-text-header" class="card-title">
               {{ emailPopUpHeader() }}
             </h2>
-            <p
-              id="email-popup-text-paragraph"
-              class="text-inside-description"
-              aria-live="polite"
-            >
-              {{ emailPopUpParagraph() }}
-            </p>
+            <!-- Each status is added as new content, so the live region
+                 announces its text. -->
+            <div id="email-popup-status" aria-live="polite">
+              @switch (status()) {
+                @case ('sending') {
+                  <div class="email-status" animate.enter="status-enter">
+                    <span class="email-status-visual" aria-hidden="true">
+                      <span class="dots-loader"
+                        ><span></span><span></span><span></span
+                      ></span>
+                    </span>
+                    <p class="text-inside-description">Sending...</p>
+                  </div>
+                }
+                @case ('sent') {
+                  <div class="email-status" animate.enter="status-enter">
+                    <span class="email-status-visual" aria-hidden="true">
+                      <svg
+                        class="status-check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="12" cy="12" r="10" pathLength="1" />
+                        <path d="M7.5 12.5l3 3 6-6.5" pathLength="1" />
+                      </svg>
+                    </span>
+                    <p class="text-inside-description">
+                      Your message was successfully sent!
+                    </p>
+                  </div>
+                }
+                @case ('error') {
+                  <div class="email-status" animate.enter="status-shake">
+                    <span class="email-status-visual" aria-hidden="true">
+                      <svg
+                        class="status-error"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 7v6" />
+                        <circle cx="12" cy="16.5" r="0.6" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <p class="text-inside-description">
+                      Something went wrong, please send an E-mail to
+                      frunzadan96@gmail.com.
+                    </p>
+                  </div>
+                }
+              }
+            </div>
             <button
               type="button"
-              class="btn-primary contact-submit"
+              class="btn-primary email-modal-ok"
+              [attr.aria-disabled]="status() === 'sending' || null"
               (click)="closeEmailModal()"
             >
               OK
@@ -156,8 +244,8 @@
         </div>
       </div>
 
-      <div class="col-sm-6 py-2">
-        <div class="custom-card-third w-100 card-padded custom-card-contact">
+      <div class="col-md-6">
+        <div class="custom-card-third card-padded custom-card-contact">
           <h2 class="card-title">Get in Touch</h2>
           <p class="text-inside-description contact-card-subtitle">
             Prefer a different channel? Reach me directly here.
@@ -194,7 +282,7 @@
               <a
                 href="mailto:frunzadan96@gmail.com"
                 class="contact-info-link hover-text"
-                >frunzadan96@gmail.com</a
+                >frunzadan96<wbr />@gmail.com</a
               >
             </li>
 

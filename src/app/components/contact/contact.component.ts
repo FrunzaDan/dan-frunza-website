@@ -14,6 +14,9 @@ import { SendEmailService } from '../../services/send-email.service';
 import { SeoService } from '../../services/seo.service';
 import { contactFormSchema, emptyContactForm } from './contact-form';
 
+/** Where the message is, shown in the popup: each has its own text and icon. */
+export type EmailStatus = 'sending' | 'sent' | 'error';
+
 @Component({
   selector: 'app-contact',
   imports: [FormField, FormRoot],
@@ -29,7 +32,8 @@ export class ContactComponent implements OnInit {
     viewChild.required<ElementRef<HTMLDialogElement>>('emailModal');
 
   readonly emailPopUpHeader = signal('');
-  readonly emailPopUpParagraph = signal('');
+  /** Unset until the first message is sent. */
+  readonly status = signal<EmailStatus | undefined>(undefined);
 
   readonly model = signal<ContactMeForm>(emptyContactForm());
   readonly contactForm = form(this.model, contactFormSchema, {
@@ -50,27 +54,38 @@ export class ContactComponent implements OnInit {
 
   private async send(): Promise<void> {
     this.emailPopUpHeader.set('Hi, ' + this.model().name);
-    this.emailPopUpParagraph.set('Sending...');
+    this.status.set('sending');
     // Opened once the new greeting is rendered, so screen readers announce it.
     // As a modal dialog it keeps the page behind it inert, closes with Escape
-    // and hands focus back to the submit button when it closes.
+    // (once the message is out) and hands focus back to the submit button
+    // when it closes.
     afterNextRender(() => this.emailModal().nativeElement.showModal(), {
       injector: this.injector,
     });
 
     try {
       await this.sendEmailService.sendEmailJS(this.model());
-      this.emailPopUpParagraph.set('Your message was successfully sent!');
+      this.status.set('sent');
       this.contactForm().reset(emptyContactForm());
     } catch (error: unknown) {
       console.error('Error sending the contact message:', error);
-      this.emailPopUpParagraph.set(
-        'Something went wrong, please send an E-mail to frunzadan96@gmail.com.',
-      );
+      this.status.set('error');
+    }
+  }
+
+  /** Escape can't close the popup while sending, so the result isn't missed. */
+  onModalCancel(event: Event): void {
+    if (this.status() === 'sending') {
+      event.preventDefault();
     }
   }
 
   closeEmailModal(): void {
+    // The OK button stays focusable while sending (aria-disabled, not
+    // disabled), so it ignores presses until the result is in.
+    if (this.status() === 'sending') {
+      return;
+    }
     this.emailModal().nativeElement.close();
   }
 }

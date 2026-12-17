@@ -18,6 +18,11 @@
   font-size: var(--fs-body);
   font-weight: var(--fw-heading);
   margin-bottom: var(--space-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.contact-form-field:focus-within .contact-form-label {
+  color: var(--main-red-color);
 }
 
 .contact-required-marker {
@@ -25,7 +30,7 @@
 }
 
 .contact-optional-marker {
-  font-weight: 400;
+  font-weight: normal;
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
@@ -37,6 +42,7 @@
   padding: var(--space-2) var(--space-3);
   font-size: var(--fs-body);
   background: var(--main-light-color);
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .contact-form textarea.form-control {
@@ -44,43 +50,224 @@
   min-height: 8rem;
 }
 
-.contact-form .form-control:focus {
-  outline: none;
+/* The red border shows the focused field; the site's focus ring is added on
+   top (Bootstrap's .form-control:focus would otherwise remove it). */
+.contact-form .form-control:focus,
+.contact-form .form-control.is-invalid:focus {
   border-color: var(--main-red-color);
-  box-shadow: 0 0 0 0.2rem
-    color-mix(in srgb, var(--main-red-color) 25%, transparent);
+  box-shadow: none;
 }
 
+.contact-form .form-control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* An invalid field is marked by its red border and the message under it
+   only: no Bootstrap warning icon, and no extra right padding for one. */
 .contact-form .form-control.is-invalid {
   border-color: var(--main-red-color);
+  background-image: none;
+  padding-right: var(--space-3);
+}
+
+/* The message under an invalid field. Its row grows from 0fr to 1fr as it
+   appears and shrinks back as it goes, so the fields below slide instead of
+   jumping. */
+.contact-feedback {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-top: var(--space-2);
 }
 
 .contact-invalid-feedback {
-  margin-top: var(--space-2);
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--main-red-color);
 }
 
+.feedback-enter {
+  animation: feedback-open var(--dur) var(--ease-out);
+}
+
+.feedback-leave {
+  animation: feedback-open var(--dur-exit) var(--ease-in) reverse forwards;
+}
+
+@keyframes feedback-open {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    margin-top: var(--space-2);
+    opacity: 1;
+  }
+}
+
 .contact-submit {
   margin-top: var(--space-2);
-  cursor: pointer;
+}
+
+/* Three dots that rise one after another: the submit button and the popup
+   show it while the message is on its way. Painted in the text colour. */
+.dots-loader {
+  display: inline-flex;
+  gap: 0.25em;
+  vertical-align: middle;
+}
+
+.dots-loader > span {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* An endless loop, so it only runs for those who don't ask for less motion;
+   otherwise the dots stand still. */
+@media (prefers-reduced-motion: no-preference) {
+  .dots-loader > span {
+    animation: dot-wave 1s var(--ease-out) infinite;
+  }
+
+  .dots-loader > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .dots-loader > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.4;
+  }
+
+  30% {
+    translate: 0 -0.35em;
+    opacity: 1;
+  }
+}
+
+.contact-submit .dots-loader {
+  margin-right: var(--space-2);
 }
 
 /* ---------- Sent-message popup ---------- */
 
 .send-email-modal {
+  /* .dialog-animated (styles.css) fades it in and grows it from this scale. */
+  --dialog-from: 0.95;
   width: min(90vw, 40rem);
-  padding: var(--card-pad);
   border: var(--border-heavy) solid var(--main-red-color);
   border-radius: var(--radius-lg);
   background: var(--main-light-color);
-  box-shadow: 0 0 1rem
-    color-mix(in srgb, var(--main-dark-color) 25%, transparent);
+  color: var(--main-dark-color);
   text-align: center;
 }
 
 .send-email-modal::backdrop {
-  background: color-mix(in srgb, var(--main-dark-color) 60%, transparent);
+  background: var(--backdrop);
+}
+
+.email-status-visual {
+  /* The same height for the dots, the check and the error mark, so the
+     popup keeps its size as the status changes. */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: var(--icon-lg);
+  margin-bottom: var(--space-4);
+  color: var(--main-red-color);
+  font-size: var(--fs-h3);
+}
+
+.email-status-visual svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Each status rises in when it replaces the previous one. */
+.status-enter {
+  animation: status-in var(--dur) var(--ease-out);
+}
+
+@keyframes status-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--rise) / 3);
+  }
+}
+
+/* The check draws itself: the circle, then the tick. pathLength="1" on both
+   lets one dash of length 1 cover each. */
+.status-check circle,
+.status-check path {
+  stroke-dasharray: 1;
+  animation: draw var(--dur-slow) var(--ease-out) both;
+}
+
+.status-check path {
+  animation-delay: calc(var(--dur-slow) * 0.6);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A failure fades in with one short shake. */
+.status-shake {
+  animation:
+    status-fade var(--dur-fast) var(--ease-out),
+    shake var(--dur) ease-in-out;
+}
+
+@keyframes status-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  20% {
+    translate: -0.5rem 0;
+  }
+
+  40% {
+    translate: 0.5rem 0;
+  }
+
+  60% {
+    translate: -0.3rem 0;
+  }
+
+  80% {
+    translate: 0.3rem 0;
+  }
+}
+
+.email-modal-ok {
+  margin-top: var(--space-2);
 }
 
 /* ---------- Info card (right card) ---------- */
@@ -89,9 +276,9 @@
   list-style: none;
   /* No list indent, so the icons line up with the heading above. */
   padding-left: 0;
+  margin-bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
 }
 
 .contact-info-item {
@@ -103,147 +290,78 @@
 .contact-info-icon {
   display: flex;
   flex: none;
-  color: var(--main-light-color);
+  transition: transform var(--dur-fast) var(--ease-bounce);
 }
 
+.contact-info-icon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* The padding makes each link at least 44px tall for a finger, and takes
+   the place of a gap between the lines. */
 .contact-info-link {
+  display: inline-block;
+  min-width: 0;
+  padding-block: var(--space-3);
   font-size: var(--fs-body);
-  word-break: break-word;
+  /* The email address may break (best at the <wbr> before the @) rather
+     than overflow a narrow card. */
+  overflow-wrap: anywhere;
 }
 
-/* ---------- Red info card text ---------- */
-
-/* The global * rule paints every element dark; on the red card everything
-   reads in the light colour instead. */
-.custom-card-third,
-.custom-card-third * {
-  color: var(--main-light-color);
-}
-
-/* ---------- Animations ---------- */
-
-.contact-form-label {
-  transition: color var(--dur-fast) ease;
-}
-
-.contact-form-field:focus-within .contact-form-label {
-  color: var(--main-red-color);
-}
-
-.contact-form .form-control {
-  transition:
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
-}
-
-.contact-info-icon {
-  transition: transform var(--dur) var(--ease-bounce);
-}
-
-/* Underline that grows from the left under the hovered link. */
-.contact-info-link {
-  background-image: linear-gradient(
-    var(--main-light-color),
-    var(--main-light-color)
-  );
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 2px;
-  transition:
-    background-size var(--dur) ease,
-    transform var(--dur-fast),
-    filter var(--dur-fast);
-}
-
-/* The red shadow of .hover-text vanishes on the red card, so it turns dark. */
-.custom-card-third .hover-text {
-  --text-shadow-color: var(--main-dark-color);
+/* The icon makes the site's icon gesture when its link is hovered,
+   pressed or focused; the link itself lifts as .hover-text. */
+.contact-info-item:has(.contact-info-link:focus-visible) .contact-info-icon {
+  transform: var(--icon-hover);
 }
 
 @media (pointer: fine) {
-  .contact-info-item:hover .contact-info-icon {
-    transform: scale(1.25) rotate(-10deg);
-  }
-
-  .contact-info-item:hover .contact-info-link {
-    background-size: 100% 2px;
+  .contact-info-item:has(.contact-info-link:hover) .contact-info-icon {
+    transform: var(--icon-hover);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .contact-info-item:active .contact-info-icon {
-    transform: scale(1.25) rotate(-10deg);
+  .contact-info-item:has(.contact-info-link:active) .contact-info-icon {
+    transform: var(--icon-hover);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Fields and contact lines slide in one after another as the page opens. */
-  .contact-form-field,
-  .contact-submit,
-  .contact-info-item {
-    animation: contact-slide-in 0.55s ease-out backwards;
-  }
+/* ---------- Entrance ---------- */
 
-  .contact-form-field,
-  .contact-submit {
-    --slide-from: -2rem;
-  }
-
-  .contact-info-item {
-    --slide-from: 2rem;
-  }
-
-  .contact-form-field:nth-child(1),
-  .contact-info-item:nth-child(1) {
-    animation-delay: 0.15s;
-  }
-
-  .contact-form-field:nth-child(2),
-  .contact-info-item:nth-child(2) {
-    animation-delay: 0.25s;
-  }
-
-  .contact-form-field:nth-child(3),
-  .contact-info-item:nth-child(3) {
-    animation-delay: 0.35s;
-  }
-
-  .contact-form-field:nth-child(4),
-  .contact-info-item:nth-child(4) {
-    animation-delay: 0.45s;
-  }
-
-  .contact-form > .contact-submit,
-  .contact-info-item:nth-child(5) {
-    animation-delay: 0.55s;
-  }
-
-  .contact-invalid-feedback {
-    animation: feedback-in 0.25s ease-out backwards;
-  }
-
-  .send-email-modal[open] {
-    animation: modal-pop 0.4s var(--ease-bounce) backwards;
-  }
+/* Fields and contact lines rise in one after another as the page opens.
+   --i is each one's place in its list. The popup's OK button is left out. */
+.contact-form-field,
+.contact-form > .contact-submit,
+.contact-info-item {
+  animation: contact-rise-in var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger) * var(--i, 0));
 }
 
-@keyframes contact-slide-in {
+.contact-form-field:nth-child(2),
+.contact-info-item:nth-child(2) {
+  --i: 1;
+}
+
+.contact-form-field:nth-child(3),
+.contact-info-item:nth-child(3) {
+  --i: 2;
+}
+
+.contact-form-field:nth-child(4),
+.contact-info-item:nth-child(4) {
+  --i: 3;
+}
+
+.contact-form > .contact-submit,
+.contact-info-item:nth-child(5) {
+  --i: 4;
+}
+
+@keyframes contact-rise-in {
   from {
     opacity: 0;
-    transform: translateX(var(--slide-from));
-  }
-}
-
-@keyframes feedback-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.4rem);
-  }
-}
-
-@keyframes modal-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
+    translate: 0 var(--rise);
   }
 }

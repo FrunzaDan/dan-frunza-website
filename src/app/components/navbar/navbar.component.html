@@ -1,15 +1,7 @@
-<nav
-  class="navbar navbar-expand-sm navbar-custom-style"
-  aria-label="Main navigation"
->
-  <a
-    routerLink="/"
-    class="nav-link navbar-brand-link hover-text-nav"
-    (click)="closeMenu()"
-  >
+<nav class="navbar navbar-expand-sm" aria-label="Main navigation">
+  <a routerLink="/" class="navbar-brand-link hover-text">
     <span
-      id="navbarBrand"
-      class="brand-logo"
+      class="brand-logo navbar-brand-logo"
       role="img"
       aria-label="Dan Frunza, home"
     ></span>
@@ -23,19 +15,23 @@
   <div
     class="navbar-collapse justify-content-end"
     [class.show]="isMenuOpen()"
+    [class.navbar-collapse--instant]="instantClose()"
     id="main-nav"
   >
     <ul class="navbar-nav custom-nav-list">
       @for (link of navLinks; track link.path) {
-        <li class="nav-item">
+        <li class="nav-item" [style.--i]="$index">
           <a
             [routerLink]="link.path"
             routerLinkActive="active"
+            #rla="routerLinkActive"
             ariaCurrentWhenActive="page"
-            class="nav-link hover-text-nav"
-            (click)="closeMenu()"
-            >{{ link.label }}</a
-          >
+            class="nav-link hover-text"
+            >{{ link.label }}
+            @if (rla.isActive) {
+              <span class="nav-indicator" aria-hidden="true"></span>
+            }
+          </a>
         </li>
       }
     </ul>

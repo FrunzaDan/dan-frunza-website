@@ -108,6 +108,8 @@ Unknown addresses get the pre-built 404 page with a real 404 status code.
 
 The styling is plain CSS plus a small hand-picked subset of Bootstrap's grid and utility classes (`src/bootstrap-essentials.css`), so there's no full CSS framework to download. The font is **Space Grotesk**, self-hosted.
 
+The look is driven by **design tokens** at the top of `src/styles.css`: three colours, a type scale, spacing, borders, motion timings, focus ring, layers and page width. Components use these values instead of their own, so changing one token changes it everywhere. The same file holds the shared pieces every page uses: cards, the pill headings, buttons, the hover gesture, the timeline, scroll reveals, dialog fades, page transitions and the one reduced-motion rule.
+
 ---
 
 ## Setting it up (for future me)
@@ -146,6 +148,7 @@ firebase deploy        # Firebase project "dan-frunza" (.firebaserc)
 | Project screenshots | `public/assets/images/projects/` |
 | Work history and education | `src/app/components/experience/experience.component.html` |
 | Company and university logos | `public/assets/company_logos/` |
+| Colours, sizes, spacing, animation timing | The tokens in `:root` at the top of `src/styles.css` |
 | EmailJS keys | `src/environments/environment.ts` (public client-side keys, so no `.env` file) |
 | Sitemap / robots | `src/sitemap.xml`, `src/robots.txt` |
 
@@ -165,7 +168,10 @@ firebase deploy        # Firebase project "dan-frunza" (.firebaserc)
 ## Interesting bits
 
 - **Disabled demo buttons.** Only the projects that run publicly (currently the Imalo Education Website and the CRBRVS Website) have a live demo link. The others show the Demo button greyed out instead of hiding it, so every project card has the same layout.
-- **Swipe-friendly lightbox** on phones, keyboard-friendly on desktops.
+- **Swipe-friendly lightbox** on phones, keyboard-friendly on desktops. In browsers that support it, the clicked screenshot grows into the full-size view and shrinks back on close.
+- **Page transitions.** Moving between pages uses the browser's View Transitions: the header stays put, the page slides in from the side it comes from in the menu order, and the red bar under the active link slides to its new place.
+- **Scroll-driven touches.** Cards settle into place and the timeline's dots fill in red as you scroll, in pure CSS, with no scroll listeners.
+- **Reduced motion.** Visitors who ask their system for less motion get every change instantly, without animation.
 - **Social previews.** Each page has its own title, description and Open Graph/Twitter tags, and a share image, so links look right in chat apps and on LinkedIn.
 - **Add to home screen.** A web manifest and touch icons are included for phones.
 

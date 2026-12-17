@@ -1,4 +1,14 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DOCUMENT,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { PERSON_ID, SITE_URL, SeoService } from '../../services/seo.service';
 
 interface ProjectFeature {
@@ -13,7 +23,7 @@ interface EnlargedImage {
 }
 
 interface Project {
-  /** Shown as tags beside the project name. */
+  /** Shown as tags beside the project name (under it on phones). */
   readonly tech: readonly string[];
   readonly name: string;
   /** The non-technical introduction. */
@@ -22,7 +32,7 @@ interface Project {
   readonly features?: readonly ProjectFeature[];
   readonly useCase?: string;
   readonly codeUrl: string;
-  /** Where the project runs publicly; projects without one show a disabled Demo button. */
+  /** Where the project runs publicly; projects without one show an unavailable Demo button. */
   readonly demoUrl?: string;
   /** Screenshots shown in a two-column grid: two fill one row, four make a 2×2 grid. */
   readonly images:
@@ -32,6 +42,12 @@ interface Project {
 /** How far a finger has to travel sideways before it counts as a swipe. */
 const SWIPE_THRESHOLD_PX = 50;
 
+/** The View Transition name a thumbnail and the lightbox image share while one grows into the other. */
+const SHOT_TRANSITION_NAME = 'lightbox-shot';
+
+/** Marks <html> and the dialog while the thumbnail zoom runs (see morph()). */
+const MORPH_CLASS = 'lightbox-morph';
+
 @Component({
   selector: 'app-projects',
   templateUrl: './projects.component.html',
@@ -39,6 +55,9 @@ const SWIPE_THRESHOLD_PX = 50;
 })
 export class ProjectsComponent implements OnInit {
   private readonly seoService = inject(SeoService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly projects: readonly Project[] = [
     {
@@ -379,7 +398,11 @@ export class ProjectsComponent implements OnInit {
   protected readonly youtubeUrl = 'https://www.youtube.com/@DanFrunza9';
   protected readonly githubUrl = 'https://github.com/FrunzaDan';
 
-  /** The screenshot shown full size in the lightbox, if any. */
+  /**
+   * The screenshot shown full size in the lightbox. It is kept after the
+   * lightbox closes, so the dialog still has its image while it fades out;
+   * the next openImage overwrites it.
+   */
   protected readonly enlarged = signal<EnlargedImage | null>(null);
 
   protected readonly enlargedSrc = computed(() => {
@@ -387,31 +410,131 @@ export class ProjectsComponent implements OnInit {
     return enlarged ? enlarged.project.images[enlarged.index] : null;
   });
 
-  private touchStartX = 0;
+  protected readonly lightboxLabel = computed(() => {
+    const enlarged = this.enlarged();
+    return enlarged ? `Screenshots of ${enlarged.project.name}` : 'Screenshots';
+  });
+
+  /**
+   * Which way the last step went: the new screenshot slides in from that side
+   * and the old one leaves towards the other. Null when the lightbox opens, so
+   * the first screenshot just appears (or zooms out of its thumbnail).
+   */
+  private readonly direction = signal<-1 | 1 | null>(null);
+
+  /** Classes for the screenshot's animate.enter / animate.leave. */
+  protected readonly enterClass = computed(() => {
+    const direction = this.direction();
+    if (direction === null) return '';
+    return direction === 1 ? 'lightbox-enter-next' : 'lightbox-enter-prev';
+  });
+
+  protected readonly leaveClass = computed(() => {
+    const direction = this.direction();
+    if (direction === null) return '';
+    return direction === 1 ? 'lightbox-leave-next' : 'lightbox-leave-prev';
+  });
+
+  private swipeStart: { readonly x: number; readonly y: number } | null = null;
 
   protected imageAlt(project: Project, index: number): string {
     return `Screenshot ${index + 1} of ${project.images.length} of ${project.name}`;
   }
 
+  /**
+   * Opens the lightbox on one screenshot. Where the browser can, the
+   * thumbnail grows into the full-size image (a View Transition); otherwise
+   * the dialog fades in (.dialog-animated).
+   */
   protected openImage(
     lightbox: HTMLDialogElement,
+    thumbnail: HTMLImageElement,
     project: Project,
     index: number,
   ): void {
-    this.enlarged.set({ project, index });
-    lightbox.showModal();
+    const show = (): void => {
+      this.direction.set(null);
+      this.enlarged.set({ project, index });
+      if (!lightbox.open) lightbox.showModal();
+    };
+    this.preloadNeighbours(project, index);
+
+    if (!this.canMorph()) {
+      show();
+      return;
+    }
+
+    // The thumbnail carries the shared name only for the old snapshot; by
+    // the new one the lightbox image has it, so the name is never on two
+    // elements at once. The thumbnail stays hidden until the zoom ends, so
+    // the page under the lightbox doesn't show a second copy of it.
+    thumbnail.style.viewTransitionName = SHOT_TRANSITION_NAME;
+    this.morph(
+      lightbox,
+      async () => {
+        thumbnail.style.viewTransitionName = '';
+        thumbnail.style.visibility = 'hidden';
+        show();
+        await this.nextRender();
+      },
+      () => (thumbnail.style.visibility = ''),
+    );
+  }
+
+  /**
+   * Closes the lightbox. If the screenshot shown has its thumbnail on
+   * screen, the image shrinks back into it; otherwise the dialog fades out.
+   */
+  protected closeLightbox(lightbox: HTMLDialogElement): void {
+    if (!lightbox.open) return;
+    const thumbnail = this.canMorph() ? this.visibleThumbnail() : null;
+    if (!thumbnail) {
+      lightbox.close();
+      return;
+    }
+
+    // Hidden for the old snapshot too, so only the shrinking image is seen.
+    thumbnail.style.visibility = 'hidden';
+    this.morph(
+      lightbox,
+      () => {
+        lightbox.close();
+        thumbnail.style.visibility = '';
+        thumbnail.style.viewTransitionName = SHOT_TRANSITION_NAME;
+      },
+      () => (thumbnail.style.viewTransitionName = ''),
+    );
+  }
+
+  /** Escape: close through closeLightbox so it can zoom back too. */
+  protected onLightboxCancel(event: Event, lightbox: HTMLDialogElement): void {
+    // The browser may refuse to let a page keep a dialog open (no recent
+    // user activation); then it closes natively, with the fade.
+    if (!event.cancelable) return;
+    event.preventDefault();
+    this.closeLightbox(lightbox);
+  }
+
+  /** A click on the dark area around the screenshot closes the lightbox. */
+  protected onLightboxClick(
+    event: MouseEvent,
+    lightbox: HTMLDialogElement,
+    stage: HTMLElement,
+  ): void {
+    if (event.target === lightbox || event.target === stage) {
+      this.closeLightbox(lightbox);
+    }
   }
 
   /** Steps to the previous (-1) or next (1) screenshot, wrapping around at either end. */
   protected step(direction: -1 | 1): void {
-    this.enlarged.update((enlarged) => {
-      if (!enlarged) return enlarged;
-      const count = enlarged.project.images.length;
-      return {
-        ...enlarged,
-        index: (enlarged.index + direction + count) % count,
-      };
-    });
+    const enlarged = this.enlarged();
+    if (!enlarged) return;
+    const count = enlarged.project.images.length;
+    const index = (enlarged.index + direction + count) % count;
+    this.direction.set(direction);
+    this.enlarged.set({ ...enlarged, index });
+    this.preloadNeighbours(enlarged.project, index);
   }
 
   protected onLightboxKeydown(event: KeyboardEvent): void {
@@ -420,14 +543,92 @@ export class ProjectsComponent implements OnInit {
   }
 
   protected onTouchStart(event: TouchEvent): void {
-    this.touchStartX = event.changedTouches[0].screenX;
+    // A second finger means a pinch zoom, not a swipe.
+    if (event.touches.length > 1) {
+      this.swipeStart = null;
+      return;
+    }
+    const touch = event.changedTouches[0];
+    this.swipeStart = { x: touch.screenX, y: touch.screenY };
   }
 
   protected onTouchEnd(event: TouchEvent): void {
-    const swipeDistance = this.touchStartX - event.changedTouches[0].screenX;
-    if (Math.abs(swipeDistance) > SWIPE_THRESHOLD_PX) {
-      this.step(swipeDistance > 0 ? 1 : -1);
+    const start = this.swipeStart;
+    this.swipeStart = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const dx = start.x - touch.screenX;
+    const dy = start.y - touch.screenY;
+    // Mostly vertical movement is a scroll or a dismiss gesture, not a swipe.
+    if (Math.abs(dx) > SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      this.step(dx > 0 ? 1 : -1);
     }
+  }
+
+  /** Starts the screenshots either side downloading, so a step shows at once. */
+  private preloadNeighbours(project: Project, index: number): void {
+    const count = project.images.length;
+    for (const offset of [-1, 1]) {
+      new Image().src = project.images[(index + offset + count) % count];
+    }
+  }
+
+  /** The thumbnail zoom needs View Transitions, and is motion, so it respects reduced motion. */
+  private canMorph(): boolean {
+    return (
+      typeof this.document.startViewTransition === 'function' &&
+      !this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+    );
+  }
+
+  /**
+   * Runs `update` inside a View Transition that morphs the element named
+   * lightbox-shot. While it runs, MORPH_CLASS on the dialog switches off the
+   * .dialog-animated fade (the transition fades the dialog itself) and on
+   * <html> stops the page's own transition animation (styles.css).
+   */
+  private morph(
+    lightbox: HTMLDialogElement,
+    update: () => void | Promise<void>,
+    cleanup: () => void,
+  ): void {
+    const root = this.document.documentElement;
+    root.classList.add(MORPH_CLASS);
+    lightbox.classList.add(MORPH_CLASS);
+    const transition = this.document.startViewTransition(update);
+    const done = (): void => {
+      root.classList.remove(MORPH_CLASS);
+      lightbox.classList.remove(MORPH_CLASS);
+      cleanup();
+    };
+    // `ready` rejects when the browser skips the animation (the update still
+    // runs); that is expected, not an error.
+    transition.ready.catch(() => undefined);
+    transition.finished.then(done, done);
+  }
+
+  /** Resolves once Angular has rendered the latest state to the DOM. */
+  private nextRender(): Promise<void> {
+    return new Promise((resolve) =>
+      afterNextRender({ read: () => resolve() }, { injector: this.injector }),
+    );
+  }
+
+  /** The thumbnail of the screenshot in the lightbox, if it is on screen. */
+  private visibleThumbnail(): HTMLImageElement | null {
+    const src = this.enlargedSrc();
+    const viewportHeight = this.document.defaultView?.innerHeight ?? 0;
+    const thumbnail = Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLImageElement>(
+        '.project-image',
+      ),
+    ).find((image) => image.getAttribute('src') === src);
+    if (!thumbnail) return null;
+    const rect = thumbnail.getBoundingClientRect();
+    return rect.width > 0 && rect.bottom > 0 && rect.top < viewportHeight
+      ? thumbnail
+      : null;
   }
 
   ngOnInit(): void {

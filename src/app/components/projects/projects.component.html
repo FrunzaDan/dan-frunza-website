@@ -1,155 +1,178 @@
 <div class="content-container">
-  <h1 class="visually-hidden">Projects</h1>
-  @for (project of projects; track project.name; let first = $first) {
-    <div class="timeline-item" [class.timeline-item-top]="first">
+  <div class="timeline-item timeline-item-top">
+    <div class="divider-card"></div>
+    <div class="timeline-heading">
+      <h1 class="section-title">Projects</h1>
+    </div>
+  </div>
+  @for (project of projects; track project.name; let p = $index) {
+    <div class="timeline-item">
       <div class="left-part">
-        <ul class="project-tech" aria-label="Built with">
+        <!-- Beside the name from 576px up; on phones the left column is too
+             narrow for a tag, so the list under the name shows instead. -->
+        <ul
+          class="project-tech project-tech-side timeline-tags"
+          aria-label="Built with"
+        >
           @for (tech of project.tech; track tech) {
             <li class="tag">{{ tech }}</li>
           }
         </ul>
       </div>
-      <div class="divider" [class.divider-top]="first"></div>
+      <div class="divider"></div>
       <div class="right-part">
-        <h2 class="item-title project-name no-margin">{{ project.name }}</h2>
+        <h2 class="item-title no-margin">{{ project.name }}</h2>
+        <ul class="project-tech project-tech-under" aria-label="Built with">
+          @for (tech of project.tech; track tech) {
+            <li class="tag">{{ tech }}</li>
+          }
+        </ul>
       </div>
     </div>
     <div class="timeline-item">
       <div class="divider-card"></div>
       <div class="projects-card-container">
-        <div class="custom-card-primary w-100 card-padded">
-          <div>
-            <div class="row g-3">
-              @for (image of project.images; track $index) {
-                <div class="col-sm-6">
-                  <button
-                    type="button"
-                    class="project-image-frame"
-                    (click)="openImage(lightbox, project, $index)"
-                  >
-                    <img
-                      [src]="image"
-                      [alt]="imageAlt(project, $index)"
-                      width="1600"
-                      height="900"
-                      loading="lazy"
-                      class="project-image"
-                    />
-                    <span class="visually-hidden">(view full size)</span>
-                  </button>
+        <div class="custom-card-primary w-100 card-padded scroll-reveal">
+          <div class="row g-3">
+            @for (image of project.images; track $index) {
+              <div class="col-sm-6">
+                <button
+                  type="button"
+                  class="project-image-frame"
+                  (click)="openImage(lightbox, thumbnail, project, $index)"
+                >
+                  <img
+                    #thumbnail
+                    [src]="image"
+                    [alt]="imageAlt(project, $index)"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                    class="project-image"
+                  />
+                  <span class="visually-hidden">(view full size)</span>
+                </button>
+              </div>
+            }
+          </div>
+          <div class="row mt-3">
+            <div class="col">
+              <p class="text-inside-description project-description measure">
+                {{ project.description }}
+              </p>
+              @if (project.features) {
+                <h3 class="subheading project-subheading">Features</h3>
+                <ul class="text-inside-description project-features measure">
+                  @for (feature of project.features; track feature.title) {
+                    <li>
+                      <strong>{{ feature.title }}:</strong> {{ feature.text }}
+                    </li>
+                  }
+                </ul>
+              }
+              @if (project.useCase) {
+                <div class="project-use-case measure">
+                  <h3 class="subheading project-subheading">Use case</h3>
+                  <p class="text-inside-description project-description">
+                    {{ project.useCase }}
+                  </p>
                 </div>
               }
-            </div>
-            <div class="row mt-3">
-              <div class="col">
-                <p class="text-inside-description project-description">
-                  {{ project.description }}
-                </p>
-                @if (project.features) {
-                  <h3 class="text-inside-description project-subheading">
-                    Features
-                  </h3>
-                  <ul class="text-inside-description project-features">
-                    @for (feature of project.features; track feature.title) {
-                      <li>
-                        <strong>{{ feature.title }}:</strong> {{ feature.text }}
-                      </li>
-                    }
-                  </ul>
-                }
-                @if (project.useCase) {
-                  <div class="project-use-case">
-                    <h3 class="text-inside-description project-subheading">
-                      Use case
-                    </h3>
-                    <p class="text-inside-description project-description">
-                      {{ project.useCase }}
-                    </p>
-                  </div>
-                }
-                @if (project.technical) {
-                  <details class="project-details">
-                    <summary class="text-inside-description project-subheading">
-                      How it's built
-                    </summary>
-                    <p class="text-inside-description project-description">
-                      {{ project.technical }}
-                    </p>
-                  </details>
-                }
-              </div>
-            </div>
-            <div class="row g-2 mt-2">
-              <div class="col-sm-6">
-                @if (!project.demoUrl) {
-                  <button
-                    type="button"
-                    class="btn-primary btn-project"
-                    disabled
+              @if (project.technical) {
+                <details class="project-details">
+                  <summary class="subheading project-subheading hover-text">
+                    How it's built
+                  </summary>
+                  <p
+                    class="text-inside-description project-description measure"
                   >
-                    <span class="btn-project-icon" aria-hidden="true">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M4.5 4.5l15 15M9.5 5.6A9.8 9.8 0 0 1 12 5.3c5.2 0 8.8 4 9.9 6.2a1 1 0 0 1 0 .9 15 15 0 0 1-2.4 3.3M6.8 7.1C4.4 8.7 2.9 10.8 2.1 12.4a1 1 0 0 0 0 .9C3.2 15.5 6.8 19.5 12 19.5c1.5 0 2.9-.3 4.1-.8"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                        <path
-                          d="M9.9 10.1a3 3 0 0 0 4 4"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    Demo
-                    <span class="btn-project-badge">Local only</span>
-                    <span class="visually-hidden"
-                      >: no public demo of {{ project.name }}</span
+                    {{ project.technical }}
+                  </p>
+                </details>
+              }
+            </div>
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-sm-6">
+              @if (!project.demoUrl) {
+                <!-- aria-disabled rather than disabled, so the button can
+                     still be focused and its reason read out. It has no
+                     action to block. -->
+                <button
+                  type="button"
+                  class="btn-primary btn-project"
+                  aria-disabled="true"
+                  [attr.aria-describedby]="'demo-note-' + p"
+                >
+                  <span class="btn-project-icon" aria-hidden="true">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
                     >
-                  </button>
-                } @else {
-                  <a
-                    [href]="project.demoUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-primary btn-project"
+                      <path
+                        d="M4.5 4.5l15 15M9.5 5.6A9.8 9.8 0 0 1 12 5.3c5.2 0 8.8 4 9.9 6.2a1 1 0 0 1 0 .9 15 15 0 0 1-2.4 3.3M6.8 7.1C4.4 8.7 2.9 10.8 2.1 12.4a1 1 0 0 0 0 .9C3.2 15.5 6.8 19.5 12 19.5c1.5 0 2.9-.3 4.1-.8"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9.9 10.1a3 3 0 0 0 4 4"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span class="btn-project-label"
+                    >Demo<span class="visually-hidden">
+                      of {{ project.name }}</span
+                    ></span
                   >
-                    <span
-                      class="btn-project-icon btn-project-icon-external"
-                      aria-hidden="true"
-                    ></span>
-                    Demo<span class="visually-hidden">
-                      of {{ project.name }} (opens in a new tab)</span
-                    >
-                  </a>
-                }
-              </div>
-              <div class="col-sm-6">
+                  <span class="btn-project-badge" aria-hidden="true"
+                    >Local only</span
+                  >
+                </button>
+                <span class="visually-hidden" [id]="'demo-note-' + p"
+                  >Unavailable: this project runs locally only, so there is no
+                  public demo.</span
+                >
+              } @else {
                 <a
-                  [href]="project.codeUrl"
+                  [href]="project.demoUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn-primary btn-project btn-project-secondary"
+                  class="btn-primary btn-project"
                 >
                   <span
-                    class="btn-project-icon btn-project-icon-github"
+                    class="btn-project-icon btn-project-icon-external"
                     aria-hidden="true"
                   ></span>
-                  Code<span class="visually-hidden">
+                  Demo<span class="visually-hidden">
                     of {{ project.name }} (opens in a new tab)</span
                   >
                 </a>
-              </div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <a
+                [href]="project.codeUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary btn-secondary btn-project"
+              >
+                <span
+                  class="btn-project-icon btn-project-icon-github"
+                  aria-hidden="true"
+                ></span>
+                Code<span class="visually-hidden">
+                  of {{ project.name }} (opens in a new tab)</span
+                >
+              </a>
             </div>
           </div>
         </div>
@@ -158,60 +181,68 @@
   }
   <div class="timeline-item">
     <div class="left-part">
-      <p class="item-title">YouTube &amp; GitHub</p>
+      <ul
+        class="project-tech project-tech-side timeline-tags"
+        aria-label="Find me on"
+      >
+        <li class="tag">YouTube</li>
+        <li class="tag">GitHub</li>
+      </ul>
     </div>
     <div class="divider"></div>
     <div class="right-part">
-      <h2 class="item-title project-name no-margin">There's more</h2>
+      <h2 class="item-title no-margin">There's more</h2>
+      <ul class="project-tech project-tech-under" aria-label="Find me on">
+        <li class="tag">YouTube</li>
+        <li class="tag">GitHub</li>
+      </ul>
     </div>
   </div>
   <div class="timeline-item timeline-item-bottom">
     <div class="divider-card"></div>
     <div class="projects-card-container">
-      <div class="custom-card-primary w-100 card-padded">
-        <div>
-          <p class="text-inside-description project-description">
-            These are only some of the things I build. On my YouTube channel I
-            show projects in action and walk through how they work, and on
-            GitHub you'll find the source code of everything here and more.
-          </p>
-          <p class="text-inside-description project-description">
-            Subscribe on YouTube to catch the next video, and follow me on
-            GitHub to see what I'm working on right now.
-          </p>
-          <div class="row g-2 mt-2">
-            <div class="col-sm-6">
-              <a
-                [href]="youtubeUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-primary btn-project"
+      <div class="custom-card-primary w-100 card-padded scroll-reveal">
+        <p class="text-inside-description project-description measure">
+          These are only some of the things I build. On my YouTube channel I
+          show projects in action and walk through how they work, and on GitHub
+          you'll find the source code of everything here and more.
+        </p>
+        <p class="text-inside-description project-description measure">
+          Subscribe on YouTube to catch the next video, and follow me on GitHub
+          to see what I'm working on right now.
+        </p>
+        <div class="row g-2 mt-2">
+          <div class="col-sm-6">
+            <a
+              [href]="youtubeUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary btn-project"
+            >
+              <span
+                class="btn-project-icon btn-project-icon-youtube"
+                aria-hidden="true"
+              ></span>
+              YouTube<span class="visually-hidden">
+                channel (opens in a new tab)</span
               >
-                <span
-                  class="btn-project-icon btn-project-icon-youtube"
-                  aria-hidden="true"
-                ></span>
-                YouTube<span class="visually-hidden">
-                  channel (opens in a new tab)</span
-                >
-              </a>
-            </div>
-            <div class="col-sm-6">
-              <a
-                [href]="githubUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-primary btn-project"
+            </a>
+          </div>
+          <div class="col-sm-6">
+            <a
+              [href]="githubUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary btn-project"
+            >
+              <span
+                class="btn-project-icon btn-project-icon-github"
+                aria-hidden="true"
+              ></span>
+              GitHub<span class="visually-hidden">
+                profile (opens in a new tab)</span
               >
-                <span
-                  class="btn-project-icon btn-project-icon-github"
-                  aria-hidden="true"
-                ></span>
-                GitHub<span class="visually-hidden">
-                  profile (opens in a new tab)</span
-                >
-              </a>
-            </div>
+            </a>
           </div>
         </div>
       </div>
@@ -220,27 +251,39 @@
 
   <dialog
     #lightbox
-    class="lightbox"
-    aria-label="Screenshots"
-    (click)="$event.target === lightbox && lightbox.close()"
-    (close)="enlarged.set(null)"
+    class="lightbox dialog-animated"
+    [attr.aria-label]="lightboxLabel()"
+    (click)="onLightboxClick($event, lightbox, stage)"
+    (cancel)="onLightboxCancel($event, lightbox)"
     (keydown)="onLightboxKeydown($event)"
-    (touchstart)="onTouchStart($event)"
-    (touchend)="onTouchEnd($event)"
   >
-    @if (enlarged(); as current) {
-      <!-- Tracking by the source re-creates the image, so the fade replays on every step. -->
-      @for (src of [enlargedSrc()]; track src) {
-        <img
-          [src]="src"
-          [alt]="imageAlt(current.project, current.index)"
-          class="lightbox-image"
-        />
+    <!-- The screenshot's area: swipes here step through the screenshots
+         (the arrow buttons sit outside it), a click on its empty part closes. -->
+    <div
+      #stage
+      class="lightbox-stage"
+      (touchstart)="onTouchStart($event)"
+      (touchend)="onTouchEnd($event)"
+    >
+      @if (enlarged(); as current) {
+        <!-- Tracking by the source re-creates the image on every step, so it
+             slides in from the side it came from while the old one leaves. -->
+        @for (src of [enlargedSrc()]; track src) {
+          <img
+            [src]="src"
+            [alt]="imageAlt(current.project, current.index)"
+            class="lightbox-image"
+            [animate.enter]="enterClass()"
+            [animate.leave]="leaveClass()"
+          />
+        }
       }
+    </div>
+    @if (enlarged(); as current) {
       @if (current.project.images.length > 1) {
         <button
           type="button"
-          class="lightbox-nav lightbox-prev"
+          class="lightbox-button lightbox-nav lightbox-prev"
           aria-label="Previous screenshot"
           (click)="step(-1)"
         >
@@ -248,7 +291,7 @@
         </button>
         <button
           type="button"
-          class="lightbox-nav lightbox-next"
+          class="lightbox-button lightbox-nav lightbox-next"
           aria-label="Next screenshot"
           (click)="step(1)"
         >
@@ -261,9 +304,10 @@
     }
     <button
       type="button"
-      class="lightbox-close"
+      class="lightbox-button lightbox-close"
       aria-label="Close"
-      (click)="lightbox.close()"
+      autofocus
+      (click)="closeLightbox(lightbox)"
     ></button>
   </dialog>
 </div>

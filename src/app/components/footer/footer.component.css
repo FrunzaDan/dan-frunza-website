@@ -1,16 +1,21 @@
+/* The sides keep clear of an iPhone's notch in landscape and the bottom of
+   its home indicator (index.html sets viewport-fit=cover). */
 .app-footer {
   position: relative;
-  padding: var(--space-6) var(--space-4) var(--space-6);
+  padding-top: var(--space-6);
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
 }
 
-/* Same divider bar as .navbar-custom-style::after, flipped to sit at the
-   top of the footer instead of the bottom of the navbar. */
+/* The line above the footer, inset like the line under the navbar (the
+   global .page-rule element). It is drawn here so it travels with the
+   footer when a page change moves it. */
 .app-footer::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 2%;
-  width: 96%;
+  inset-inline: 2%;
   height: var(--line);
   background-color: var(--main-dark-color);
 }
@@ -24,32 +29,20 @@
 }
 
 /* The navbar's logo and hover at three quarters of its size; it also leads
-   home. */
+   home. The font size only scales the em-based hover lift and shadow, in the
+   same ratio to the logo as in the navbar. */
 .app-footer-brand {
+  --logo-size: calc(var(--brand-size) * 0.75);
   display: inline-block;
-  /* The hover lift is measured in em; three quarters of the nav link's font
-     size scales the lift and shadow down with the logo. */
-  font-size: clamp(1.35rem, 3.9vw, 3rem);
+  font-size: calc(var(--logo-size) * 0.65);
 }
 
-#footerBrand {
-  display: block;
-  width: clamp(45px, 5.8vw, 75px);
+.app-footer-logo {
+  width: var(--logo-size);
 }
 
 .app-footer-copyright {
   font-size: var(--fs-sm);
   color: var(--text-muted);
   text-align: center;
-}
-
-/* PHONES: */
-@media only screen and (max-width: 575.98px) {
-  .app-footer-brand {
-    font-size: calc(var(--fs-display) * 0.75);
-  }
-
-  #footerBrand {
-    width: 55px;
-  }
 }

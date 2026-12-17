@@ -1,9 +1,22 @@
+/* The year sits above the company: a small label in the display face, so it
+   doesn't compete with the role (.item-title) across the line. Its line box
+   is as tall as the role's first line (--tl-line), so the year, the dot and
+   the role sit on one line. */
+.item-year {
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: var(--tl-line);
+  letter-spacing: var(--tracking-heading);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Logos share one height so wide and square ones carry the same weight.
    On narrow screens the left column can be thinner than a wide wordmark, so
    the logo is also capped at the column's width and scaled down inside its
    box, kept against the timeline (right edge) instead of crossing it. */
 .company-logo {
-  height: 2.5rem;
+  height: var(--icon-lg);
   width: auto;
   max-width: min(12rem, 100%);
   object-fit: contain;
@@ -11,7 +24,7 @@
 }
 
 /* Long university names break into even lines instead of leaving one word
-   (or half of "Cluj-Napoca") on a line of its own. */
+   on a line of its own ("Cluj-Napoca" carries a no-break hyphen). */
 .item-company {
   display: inline-block;
   text-wrap: balance;
@@ -29,19 +42,62 @@
   padding: 0;
 }
 
-@media only screen and (max-width: 575.98px) {
-  .company-logo {
-    height: 1.8rem;
-  }
+/* The skills close the page: two groups side by side from medium screens,
+   one above the other below, then the same space above the footer as
+   every page. */
+.skills {
+  padding-inline: var(--space-5);
+  padding-bottom: var(--page-bottom);
+}
+
+.skill-groups {
+  --bs-gutter-x: var(--space-5);
+  --bs-gutter-y: var(--space-7);
+}
+
+.skill-group {
+  text-align: center;
 }
 
 /* The skill groups' tags sit centred under their heading, larger than the
    subject tags since they are the section's whole content. */
 .skill-tags {
   justify-content: center;
-  margin: var(--space-5) 0 var(--space-7);
+  margin-top: var(--space-5);
 }
 
 .skill-tags .tag {
   font-size: var(--fs-body);
+}
+
+/* The company name is written twice: beside the line (.item-company-side)
+   from small screens up, under the role (.item-company-inline) on phones. */
+.item-company-inline {
+  display: none;
+}
+
+/* PHONES: the left column is a quarter of the screen, too narrow for
+   company names, so it keeps only the year and the logo. */
+@media (max-width: 575.98px) {
+  .item-company-side {
+    display: none;
+  }
+
+  .item-company-inline {
+    display: block;
+    margin: calc(-1 * var(--space-3)) 0 var(--space-3);
+    color: var(--text-muted);
+  }
+
+  .item-company-inline .item-company {
+    font-size: var(--fs-sm);
+  }
+
+  .company-logo {
+    height: var(--space-6);
+  }
+
+  .skills {
+    padding-inline: var(--space-3);
+  }
 }

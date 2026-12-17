@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from '../../services/seo.service';
 
@@ -9,6 +10,8 @@ interface CompanyLogo {
 }
 
 interface ExperienceItem {
+  /** A year, or a range with a no-break space before the dash, so a narrow
+   * column breaks it as "2020 –" over "2022". */
   readonly year: string;
   readonly company: string;
   readonly companyUrl: string;
@@ -19,18 +22,23 @@ interface ExperienceItem {
 }
 
 interface SkillGroup {
+  /** Id of the group's heading, which names its section. */
+  readonly id: string;
   readonly heading: string;
   /** Strongest first. */
   readonly skills: readonly string[];
 }
 
 interface ExperienceSection {
+  /** Id of the section's heading, which names the section. */
+  readonly id: string;
   readonly heading: string;
   readonly items: readonly ExperienceItem[];
 }
 
 @Component({
   selector: 'app-experience',
+  imports: [NgTemplateOutlet],
   templateUrl: './experience.component.html',
   styleUrl: './experience.component.css',
 })
@@ -39,6 +47,7 @@ export class ExperienceComponent implements OnInit {
 
   protected readonly sections: readonly ExperienceSection[] = [
     {
+      id: 'experience-heading',
       heading: 'Experience',
       items: [
         {
@@ -122,10 +131,11 @@ export class ExperienceComponent implements OnInit {
       ],
     },
     {
+      id: 'education-heading',
       heading: 'Education',
       items: [
         {
-          year: '2020 – 2022',
+          year: '2020\u00a0– 2022',
           company: 'Lucian Blaga University of Sibiu',
           companyUrl: 'https://www.ulbsibiu.ro/en/',
           companyLogo: {
@@ -144,7 +154,7 @@ export class ExperienceComponent implements OnInit {
           ],
         },
         {
-          year: '2016 – 2020',
+          year: '2016\u00a0– 2020',
           company: 'Technical University of Cluj\u2011Napoca',
           companyUrl: 'https://www.utcluj.ro/en/',
           companyLogo: {
@@ -168,6 +178,7 @@ export class ExperienceComponent implements OnInit {
 
   protected readonly skillGroups: readonly SkillGroup[] = [
     {
+      id: 'tech-skills-heading',
       heading: 'Tech Skills',
       skills: [
         'Microservices',
@@ -184,6 +195,7 @@ export class ExperienceComponent implements OnInit {
       ],
     },
     {
+      id: 'soft-skills-heading',
       heading: 'Soft Skills',
       skills: [
         'Communication',

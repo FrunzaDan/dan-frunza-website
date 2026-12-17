@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 @Component({
   selector: 'app-hamburger-button',
@@ -12,7 +12,15 @@ export class HamburgerButtonComponent {
   readonly label = input('Toggle navigation menu');
   readonly toggleMenu = output<boolean>();
 
+  private readonly button =
+    viewChild.required<ElementRef<HTMLButtonElement>>('button');
+
   toggleNavbar(): void {
     this.toggleMenu.emit(!this.isOpen());
+  }
+
+  /** Moves keyboard focus to the button (e.g. after Escape closes the menu). */
+  focus(): void {
+    this.button().nativeElement.focus();
   }
 }

@@ -1,9 +1,13 @@
+/* The two hero cards: the portrait and the motto. */
 .custom-card-home-1 {
+  /* The cards' height on very large screens; below that the portrait card
+     follows its width (see BELOW VERY LARGE SCREENS) but never grows past it. */
+  --hero-height: 25rem;
   display: flex;
   justify-content: center;
   align-items: flex-end;
   position: relative;
-  height: 25rem;
+  height: var(--hero-height);
 }
 
 /* Holds the leaf behind the portrait. It cuts the leaf off along the
@@ -14,7 +18,7 @@
   --inner-radius: calc(var(--radius-lg) - var(--border-heavy));
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z-base);
   clip-path: inset(
     -50% 0 0 0 round 0 0 var(--inner-radius) var(--inner-radius)
   );
@@ -32,68 +36,84 @@
 }
 
 /* The portrait stands to the right, leaving the leaf's tail clear on the
-   left. On narrow cards it shrinks (object-fit) rather than covering the
-   tail. A thin light outline keeps the black t-shirt apart from the dark
-   leaf. */
+   left, and its head rises --portrait-rise past the card's top edge. On
+   narrow cards it shrinks (object-fit) rather than covering the tail. A thin
+   light outline keeps the black t-shirt apart from the dark leaf. */
 .custom-img-home-1 {
+  --portrait-rise: 5rem;
+  --outline: 3px;
   position: relative;
+  z-index: var(--z-raised);
   display: block;
   /* The width and height attributes only reserve the portrait's shape before
      it loads; its size still follows the card's height. */
   width: auto;
   max-width: 80%;
-  height: calc(100% + 5rem);
+  height: calc(100% + var(--portrait-rise));
   object-fit: contain;
   object-position: 50% 100%;
-  margin: 0 var(--space-2) 0 auto !important;
-  z-index: 2;
-  filter: drop-shadow(3px 0 0 var(--main-light-color))
-    drop-shadow(-3px 0 0 var(--main-light-color))
-    drop-shadow(0 -3px 0 var(--main-light-color));
+  margin: 0 var(--space-2) 0 auto;
+  filter: drop-shadow(var(--outline) 0 0 var(--main-light-color))
+    drop-shadow(calc(-1 * var(--outline)) 0 0 var(--main-light-color))
+    drop-shadow(0 calc(-1 * var(--outline)) 0 var(--main-light-color));
+}
+
+/* The motto card's text sizes itself from the card's width (cqi) where the
+   card is narrow, so it always fits. */
+.hero-card-second {
+  container-type: inline-size;
 }
 
 .custom-home-motto {
   align-self: center;
+  margin: 0;
   font-weight: var(--fw-heading);
   font-size: var(--fs-display);
-  line-height: 1.15;
+  line-height: var(--lh-tight);
   text-align: center;
-  color: var(--main-light-color);
 }
 
-.custom-home-tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  height: 100%;
-  padding: var(--card-pad);
-}
+/* ---------- About cards ---------- */
 
 .custom-card-about {
   position: relative;
   overflow: hidden;
-  padding: var(--card-pad);
 }
 
+/* The red blob behind the About cards. The element itself only holds the
+   blob's place and takes the scroll parallax (translate, scale); the shape
+   is painted by ::before, which takes the ambient loop (rotate, scale). Each
+   animation owns its own element, so neither overwrites the other's
+   transform, and both run on the compositor. */
 .about-shape {
   position: absolute;
   top: -45%;
   right: -18%;
   width: 65%;
   height: 190%;
+  z-index: var(--z-base);
+  pointer-events: none;
+}
+
+/* Text runs over the blob on narrow cards, and the blob drifts and grows
+   with scrolling, so no colour in it may be darker than the darkest one
+   dark text still reads on: 60% red over the light card gives 4.95:1 with
+   --main-dark-color (100% would be 2.6:1). */
+.about-shape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--main-red-color) 45%, transparent) 0%,
-    var(--main-red-color) 100%
+    color-mix(in srgb, var(--main-red-color) 30%, transparent) 0%,
+    color-mix(in srgb, var(--main-red-color) 60%, transparent) 100%
   );
   border-radius: 31% 69% 30% 70% / 70% 40% 60% 30%;
-  z-index: 0;
-  pointer-events: none;
 }
 
 .about-content {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   max-width: 48rem;
 }
 
@@ -115,173 +135,89 @@
   margin-bottom: 0;
 }
 
-/* Bold lava-lamp motion for the decorative blob behind the About cards. */
+/* A slow lava-lamp wobble: the irregular shape turns and squashes a little.
+   Only rotate and scale change, so the browser never repaints it. The
+   mirrored card's blob wobbles the other way. Ambient motion, so far slower
+   than any of the --dur tokens. */
 @media (prefers-reduced-motion: no-preference) {
-  .about-shape {
-    animation: liquid-1 6s linear infinite;
+  .about-shape::before {
+    animation: blob-wobble var(--dur-ambient) ease-in-out infinite;
+  }
+
+  .custom-card-about-mirror .about-shape::before {
+    animation-direction: reverse;
   }
 }
 
-/* Progressive enhancement: scroll-linked parallax drift + reveal-on-scroll,
-   only where the browser supports scroll-driven animations. Falls back
-   gracefully to the static/looping states above everywhere else. */
+@keyframes blob-wobble {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1 1;
+  }
+
+  33% {
+    rotate: 7deg;
+    scale: 1.06 0.95;
+  }
+
+  66% {
+    rotate: -5deg;
+    scale: 0.95 1.05;
+  }
+}
+
+/* Progressive enhancement: the blob drifts down and grows as its card
+   scrolls through the viewport, where the browser supports scroll-driven
+   animations. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .about-shape {
-      animation:
-        liquid-1 6s linear infinite,
-        about-parallax linear both;
-      animation-timeline: auto, view();
-      animation-range: normal, cover;
-    }
-
-    .custom-card-about-mirror .about-shape {
-      animation:
-        liquid-1 6s linear infinite,
-        about-parallax-mirror linear both;
-      animation-timeline: auto, view();
-      animation-range: normal, cover;
+      animation: about-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
     }
   }
 }
 
 @keyframes about-parallax {
   from {
-    transform: translateY(-8rem) rotate(-10deg) scale(0.8);
+    translate: 0 -8rem;
+    scale: 0.8;
   }
 
   to {
-    transform: translateY(8rem) rotate(10deg) scale(1.25);
+    translate: 0 8rem;
+    scale: 1.25;
   }
 }
 
-@keyframes about-parallax-mirror {
-  from {
-    transform: translateY(-8rem) rotate(10deg) scale(0.8);
-  }
+/* ---------- Link tiles ---------- */
 
-  to {
-    transform: translateY(8rem) rotate(-10deg) scale(1.25);
-  }
-}
-
-.liquid-shape-1 {
-  position: absolute;
-  z-index: 0;
+/* The tile is a size container so its title can shrink with it (cqi) on the
+   narrow three-across tiles of medium screens instead of running out of
+   the card. */
+.custom-home-tile {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 94%;
-  height: 94%;
-  background: linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--main-red-color) 60%, transparent) 0%,
-    var(--main-red-color) 100%
-  );
-  border-radius: 31% 69% 30% 70% / 70% 40% 60% 30%;
-  animation: liquid-1 6s linear infinite;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  container-type: inline-size;
 }
 
-@keyframes liquid-1 {
-  0% {
-    border-radius: 31% 69% 30% 70% / 70% 40% 60% 30%;
-    background-size: 100% 100%;
-  }
-
-  25% {
-    border-radius: 44% 56% 45% 55% / 48% 59% 41% 52%;
-    background-size: 280% 150%;
-  }
-
-  50% {
-    border-radius: 62% 38% 59% 41% / 38% 68% 32% 62%;
-    background-size: 100% 100%;
-  }
-
-  75% {
-    border-radius: 44% 56% 45% 55% / 48% 59% 41% 52%;
-    background-size: 280% 150%;
-  }
-
-  100% {
-    border-radius: 31% 69% 30% 70% / 70% 40% 60% 30%;
-    background-size: 100% 100%;
-  }
+/* "Experience" is the longest title: about 5.2em wide, so 17cqi keeps it
+   inside any tile. break-word is the last resort for a larger text size. */
+.custom-home-tile .item-title {
+  font-size: min(var(--fs-h3), 17cqi);
+  overflow-wrap: break-word;
 }
-
-/* BELOW VERY LARGE SCREENS: the portrait card is narrower than its usual
-   height, so its height follows its width instead, a little shorter than
-   square. The portrait and the leaf (both sized from the card) then fill it
-   and rise past its top edge at every width. */
-@media only screen and (max-width: 1199.98px) {
-  .custom-card-primary.custom-card-home-1 {
-    height: auto;
-    aspect-ratio: 10 / 9;
-    /* Lets the ratio win over the portrait's own height. */
-    min-height: 0;
-    max-height: 25rem;
-  }
-
-  .custom-img-home-1 {
-    max-width: 80%;
-  }
-}
-
-/* LARGE PHONES (500-575px): the portrait card stops growing taller at
-   400px but keeps getting wider, and the leaf (as wide as the card) would
-   grow too big. Here it stops 5rem short of the card's right side, which
-   keeps its tip just to the right of the portrait's head. */
-@media only screen and (min-width: 500px) and (max-width: 575.98px) {
-  .custom-img-home-logo-behind {
-    width: calc(100% - 3rem);
-  }
-}
-
-/* SMALL TO LARGE SCREENS: the motto card stands beside the portrait card and
-   takes its height (the row stretches both columns to the taller one). */
-@media only screen and (min-width: 576px) and (max-width: 1199.98px) {
-  .hero-card-second {
-    height: 100%;
-    container-type: inline-size;
-  }
-
-  /* Sized from the card's width (cqi) so it always fits in two or three
-     lines at the shorter card height. */
-  .custom-home-motto {
-    font-size: min(var(--fs-display), 13cqi);
-  }
-}
-
-/* SMALL SCREENS AND PHONES: */
-@media only screen and (max-width: 767.98px) {
-  .custom-img-home-1 {
-    height: calc(100% + 4rem);
-  }
-}
-
-/* PHONES: */
-@media only screen and (max-width: 575.98px) {
-  .about-shape {
-    top: -25%;
-    right: -25%;
-    width: 80%;
-    height: 150%;
-  }
-
-  .custom-card-about-mirror .about-shape {
-    right: auto;
-    left: -25%;
-  }
-}
-
-/* ---------- Animations ---------- */
 
 .custom-home-tile-icon {
   display: inline-flex;
   align-self: flex-start;
   transition:
-    filter var(--dur) ease,
-    transform var(--dur) var(--ease-bounce);
+    filter var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-bounce);
 }
 
 /* The icon image is a mask painted in the tile's text colour. It sits on
@@ -289,9 +225,8 @@
    shadow the icon casts on hover. */
 .custom-home-tile-icon::before {
   content: '';
-  width: 40px;
-  height: 40px;
-  color: inherit;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   background-color: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
@@ -309,39 +244,119 @@
   --icon: url('/assets/images/contact.svg');
 }
 
-/* The icon lifts off the card and casts a red shadow behind it. */
+/* The site's icon gesture, plus a hard red shadow like the card's own. */
 @media (pointer: fine) {
   .custom-home-tile:hover .custom-home-tile-icon {
-    transform: translateY(-4px) rotate(-8deg) scale(1.1);
-    filter: drop-shadow(4px 4px 0 var(--main-red-color));
+    transform: var(--icon-hover);
+    filter: drop-shadow(var(--lift) var(--lift) 0 var(--main-red-color));
   }
 }
 
 @media (hover: none), (pointer: coarse) {
   .custom-home-tile:active .custom-home-tile-icon {
-    filter: drop-shadow(4px 4px 0 var(--main-red-color));
+    filter: drop-shadow(var(--lift) var(--lift) 0 var(--main-red-color));
   }
 }
 
+/* ---------- Entrance ---------- */
+
 /* The two hero cards rise in one after the other when the page opens, and
-   the motto follows a moment later. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-card {
-    animation: hero-rise 0.7s var(--ease-out) backwards;
-  }
+   the motto follows a moment later. The rise is short: on in-app navigation
+   the page View Transition already moves the whole page. */
+.hero-card {
+  animation: hero-rise var(--dur-enter) var(--ease-out) backwards;
+}
 
-  .hero-card-second {
-    animation-delay: 0.15s;
-  }
+.hero-card-second {
+  animation-delay: var(--stagger);
+}
 
-  .custom-home-motto {
-    animation: hero-rise 0.7s var(--ease-out) 0.4s backwards;
-  }
+.custom-home-motto {
+  animation: hero-rise var(--dur-enter) var(--ease-out) calc(3 * var(--stagger))
+    backwards;
 }
 
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(2.5rem) scale(0.97);
+    translate: 0 calc(var(--rise) / 2);
+  }
+}
+
+/* ---------- Breakpoints ---------- */
+
+/* BELOW VERY LARGE SCREENS: the portrait card is narrower than its usual
+   height, so its height follows its width instead, a little shorter than
+   square. The portrait and the leaf (both sized from the card) then fill it
+   and rise past its top edge at every width. */
+@media (max-width: 1199.98px) {
+  .custom-card-primary.custom-card-home-1 {
+    height: auto;
+    aspect-ratio: 10 / 9;
+    /* Lets the ratio win over the portrait's own height. */
+    min-height: 0;
+    max-height: var(--hero-height);
+  }
+}
+
+/* SMALL TO LARGE SCREENS: the motto card stands beside the portrait card and
+   takes its height (the row stretches both columns to the taller one). */
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  .hero-card-second {
+    height: 100%;
+  }
+
+  /* Fits in two or three lines at the shorter card height. */
+  .custom-home-motto {
+    font-size: min(var(--fs-display), 13cqi);
+  }
+}
+
+/* MEDIUM SCREENS: three tiles across are narrow, so they keep less padding
+   at their sides. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .custom-home-tile {
+    padding-inline: var(--space-5);
+  }
+}
+
+/* SMALL SCREENS AND PHONES: */
+@media (max-width: 767.98px) {
+  .custom-img-home-1 {
+    --portrait-rise: var(--space-8);
+  }
+}
+
+/* PHONES: */
+@media (max-width: 575.98px) {
+  /* The portrait card stops growing taller at --hero-height but keeps getting
+     wider on larger phones, and the leaf (as wide as the card) would grow
+     too big. 27rem keeps its tip just to the right of the portrait's head. */
+  .custom-img-home-logo-behind {
+    width: min(100%, 27rem);
+  }
+
+  /* The motto card sits under the portrait at its text's own height. */
+  .hero-card-second {
+    height: auto;
+    padding: var(--space-7) var(--space-4);
+  }
+
+  /* "software." is the longest word, about 4.2em wide; 22cqi keeps it on
+     one line on the narrowest phones. */
+  .custom-home-motto {
+    font-size: min(var(--fs-display), 22cqi);
+  }
+
+  .about-shape {
+    top: -25%;
+    right: -25%;
+    width: 80%;
+    height: 150%;
+  }
+
+  .custom-card-about-mirror .about-shape {
+    right: auto;
+    left: -25%;
   }
 }

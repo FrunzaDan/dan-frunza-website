@@ -13,6 +13,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
+import { onViewTransitionCreated } from './view-transitions';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,7 +24,12 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top',
         anchorScrolling: 'enabled',
       }),
-      withViewTransitions(),
+      // The first navigation only hydrates the prerendered page the visitor
+      // is already looking at; animating it would fade the page out and in.
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated,
+      }),
     ),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
   ],

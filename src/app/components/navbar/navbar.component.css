@@ -1,32 +1,39 @@
-.navbar-custom-style {
-  position: relative;
-  /* Keeps the navbar, and the phone menu that opens under it, above the
-       page content (the home logo reaches up behind the hamburger button). */
-  z-index: 10;
-  /* Bootstrap builds its navbar colours from pure black; these use the site's
-     dark instead. Links you are not on are dimmed to the muted text colour,
-     and the current one is solid. Hover is opaque too: a drop-shadow takes on
-     the text's transparency, so a see-through link would pale the red hover
-     shadow. */
-  --bs-navbar-color: var(--text-muted);
-  --bs-navbar-hover-color: var(--main-dark-color);
-  --bs-navbar-active-color: var(--main-dark-color);
-  --bs-navbar-brand-color: var(--main-dark-color);
-  --bs-navbar-brand-hover-color: var(--main-dark-color);
-  --bs-navbar-disabled-color: color-mix(
-    in srgb,
-    var(--main-dark-color) 30%,
-    transparent
-  );
-  --bs-navbar-toggler-border-color: color-mix(
-    in srgb,
-    var(--main-dark-color) 15%,
-    transparent
-  );
+:host {
+  display: block;
 }
 
+/* The header spans the window; the navbar's content stops at the pages'
+   width (--page-max, like .content-container) and stays centred, so on wide
+   screens the logo and links line up with the page below. Its sides keep
+   clear of an iPhone's notch in landscape (index.html sets
+   viewport-fit=cover). */
 .navbar {
-  padding: var(--space-2) var(--space-4);
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-block: var(--space-2);
+  padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  /* Bootstrap builds its navbar colours from pure black; these use the site's
+     dark. Links you are not on are dimmed to the muted text colour. Hover is
+     opaque: a drop-shadow takes on the text's transparency, so a see-through
+     link would pale the red hover shadow. The colour fades with the lift
+     (.hover-text transitions both). */
+  --bs-navbar-color: var(--text-muted);
+  --bs-navbar-hover-color: var(--main-dark-color);
+}
+
+/* The logo leads home. --brand-size (styles.css) sets its width; the link's
+   font size only exists because the hover lift and shadow are measured in
+   em, so it follows the logo too (the footer logo uses the same ratio). */
+.navbar-brand-link {
+  display: inline-block;
+  font-size: calc(var(--brand-size) * 0.65);
+  margin-inline: clamp(var(--space-1), 0.8vw, var(--space-2));
+}
+
+.navbar-brand-logo {
+  width: var(--brand-size);
+  margin: var(--space-2);
 }
 
 /* Page links at the h3 size, so the hero below stays the biggest thing on
@@ -34,22 +41,20 @@
 .nav-link {
   display: inline-block;
   font-size: var(--fs-h3);
-  font-weight: 500;
-  margin-left: clamp(var(--space-2), 1.5vw, var(--space-5));
-  margin-right: clamp(var(--space-2), 1.5vw, var(--space-5));
+  font-weight: var(--fw-medium);
+  margin-inline: clamp(var(--space-2), 1.5vw, var(--space-5));
 }
 
-/* The logo's link keeps a larger font size only because the hover lift and
-   shadow are measured in em (the footer logo is set to match). */
-.navbar-brand-link {
-  font-size: clamp(1.8rem, 5.2vw, 4rem);
-  margin-left: clamp(5px, 0.8vw, 10px);
-  margin-right: clamp(5px, 0.8vw, 10px);
+/* The page you are on is solid (Bootstrap's essentials have no .active
+   colour) and underlined in red. */
+.nav-link.active {
+  color: var(--main-dark-color);
 }
 
-/* The page you are on is underlined in red. */
-.nav-link.active::after {
-  content: '';
+/* The red bar under the current page's link. Only that link renders it, and
+   its view-transition-name lets the router's page View Transition slide it
+   from the old page's link to the new one's. */
+.nav-indicator {
   position: absolute;
   left: 0;
   right: 0;
@@ -57,68 +62,91 @@
   height: max(var(--line), 0.1em);
   border-radius: var(--radius-pill);
   background-color: var(--main-red-color);
+  pointer-events: none;
+  view-transition-name: nav-indicator;
 }
 
-#navbarBrand {
-  display: inline-block;
-  width: clamp(60px, 7.7vw, 100px);
-  margin: 10px;
-  transition: all var(--dur-fast);
-  transform-origin: 50% 50%;
-}
-
-/* PHONES: */
-@media only screen and (max-width: 575.98px) {
+/* PHONES: the links stack, larger, in a menu under the logo that the
+   hamburger button opens. */
+@media (max-width: 575.98px) {
   .nav-link {
     font-size: var(--fs-h1);
   }
 
-  .navbar-brand-link {
-    font-size: var(--fs-display);
-  }
-
-  #navbarBrand {
-    width: 70px;
-  }
-
   .nav-item {
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline: auto;
   }
 
-  .custom-nav-list {
-    filter: drop-shadow(0 0 2rem var(--main-light-color));
+  /* Room inside the clipped list for the first link's focus ring, and
+     below the last link so the home portrait, which reaches up past the
+     line under the navbar, never sits behind it. */
+  .nav-item:first-child {
+    padding-top: var(--space-2);
   }
-}
 
-/* On phones the menu slides down when the hamburger button opens it and back
-   up when it closes. visibility waits for the slide to finish before hiding
-   the links, so they also leave the tab order once the menu is closed. */
-@media only screen and (max-width: 575.98px) {
+  .nav-item:last-child {
+    padding-bottom: var(--space-4);
+  }
+
+  /* The menu shuts instantly on a page change (see below), so the bar has
+     nothing to slide between; unnamed, it is not captured at all and
+     cannot fly over the page while the closed menu's copy fades out. */
+  .nav-indicator {
+    view-transition-name: none;
+  }
+
+  /* The menu opens by growing its single grid row from 0fr to 1fr (the
+     list's real height, whatever it is) while it fades in and drops into
+     place. visibility waits for the close to finish before hiding the
+     links, so they also leave the tab order once the menu is closed. */
   .navbar-collapse {
-    max-height: 0;
-    overflow: hidden;
+    display: grid;
+    grid-template-rows: 0fr;
+    /* One column filling the width: Bootstrap's justify-content-end would
+       otherwise push a content-sized column to the right. */
+    grid-template-columns: minmax(0, 1fr);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-20px);
+    translate: 0 calc(-1 * var(--space-4));
     transition:
-      max-height var(--dur-slow) ease,
-      opacity var(--dur-slow) ease,
-      transform var(--dur-slow) ease,
-      visibility 0s linear var(--dur-slow);
+      grid-template-rows var(--dur) var(--ease-out),
+      opacity var(--dur) var(--ease-out),
+      translate var(--dur) var(--ease-out),
+      visibility 0s linear var(--dur);
   }
 
   .navbar-collapse.show {
-    max-height: 500px;
+    grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    translate: 0 0;
     transition-delay: 0s;
+  }
+
+  .custom-nav-list {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Closed because the page is changing: shut at once, the page's View
+     Transition carries the motion. */
+  .navbar-collapse--instant {
+    transition: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navbar-collapse {
-    transition: none;
+/* As the menu opens its links drop in one after another (--i is each
+   link's position, set in the template). */
+@media (max-width: 575.98px) and (prefers-reduced-motion: no-preference) {
+  .navbar-collapse.show .nav-item {
+    animation: nav-item-in var(--dur) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+}
+
+@keyframes nav-item-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-2));
   }
 }

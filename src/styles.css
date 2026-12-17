@@ -38,38 +38,14 @@
   /* 70% keeps small muted text above 4.5:1 on the light background. */
   --text-muted: color-mix(in srgb, var(--main-dark-color) 70%, transparent);
 
-  /* Bootstrap's own palette, pointed at the three colours above so its form
-     and reboot styles never bring in their greys, white or blue. */
+  /* The Bootstrap variables its grid, form and navbar styles still read,
+     pointed at the colours above so they never bring in Bootstrap's greys,
+     white or blue. */
   --bs-body-color: var(--main-dark-color);
   --bs-body-bg: var(--main-light-color);
-  --bs-emphasis-color: var(--main-dark-color);
   --bs-secondary-color: var(--text-muted);
-  --bs-tertiary-color: color-mix(
-    in srgb,
-    var(--main-dark-color) 50%,
-    transparent
-  );
-  --bs-secondary-bg: color-mix(
-    in srgb,
-    var(--main-dark-color) 10%,
-    var(--main-light-color)
-  );
-  --bs-tertiary-bg: color-mix(
-    in srgb,
-    var(--main-dark-color) 5%,
-    var(--main-light-color)
-  );
   --bs-border-color: var(--main-dark-color);
-  --bs-highlight-color: var(--main-light-color);
-  --bs-highlight-bg: var(--main-red-color);
-  --bs-code-color: var(--main-red-color);
-  --bs-form-invalid-color: var(--main-red-color);
   --bs-form-invalid-border-color: var(--main-red-color);
-  --bs-focus-ring-color: color-mix(
-    in srgb,
-    var(--main-red-color) 25%,
-    transparent
-  );
 
   /* Type scale. Each step grows with the viewport between a phone and a
      desktop size, so components need no font-size media queries. */
@@ -85,7 +61,6 @@
      Helvetica for reading. Headings sit slightly tighter than body text. */
   --font-display: 'Space Grotesk', Helvetica, Arial, sans-serif;
   --font-body: Helvetica, Arial, sans-serif;
-  --bs-body-font-family: var(--font-body);
   --tracking-heading: -0.02em;
 
   /* Spacing scale. Margins, paddings and gaps use these steps, so the space
@@ -103,8 +78,8 @@
   /* Shape */
   --border-heavy: 0.4rem;
   --border-md: 0.2rem;
-  --border-light: 0.15rem;
   --line: 2px;
+  --border-light: var(--line);
   --radius-lg: 2rem;
   --radius-md: 1rem;
   --radius-pill: 999px;
@@ -122,6 +97,72 @@
      by --lift; text scales it to its own size (see .hover-text). */
   --lift: 4px;
   --lift-shadow: var(--lift) var(--lift) 0 var(--main-red-color);
+
+  /* Motion, continued. Entrances use --dur-enter and rise by --rise; lists
+     enter one after another, --stagger apart. Exits are quicker than
+     entrances. --dur-press makes a press answer the finger at once. */
+  --dur-press: 60ms;
+  --dur-enter: 0.55s;
+  --dur-exit: 0.18s;
+  --stagger: 70ms;
+  --rise: 1.5rem;
+  /* Slow loops that only add atmosphere (the home blob). */
+  --dur-ambient: 9s;
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* The one gesture an icon makes when its link or button is hovered. */
+  --icon-hover: translateY(-2px) rotate(-8deg) scale(1.12);
+
+  /* Weights and line heights */
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-tight: 1.15;
+  --lh-heading: 1.2;
+  --lh-body: 1.5;
+
+  /* Focus: one ring everywhere. */
+  --focus-width: 3px;
+  --focus-ring: var(--focus-width) solid var(--main-red-color);
+  --focus-offset: 2px;
+
+  /* Surfaces */
+  --backdrop: color-mix(in srgb, var(--main-dark-color) 85%, transparent);
+  --border-subtle: color-mix(in srgb, var(--main-dark-color) 25%, transparent);
+  --tint: color-mix(
+    in srgb,
+    var(--main-dark-color) 6%,
+    var(--main-light-color)
+  );
+
+  /* Icons */
+  --icon-sm: 1.25rem;
+  --icon-md: 1.5rem;
+  --icon-lg: 2.5rem;
+
+  /* Layers */
+  --z-behind: -1;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-above: 2;
+  --z-header: 10;
+  --z-skip: 1000;
+
+  /* Width of the navbar logo; the footer logo is 0.75 of it. */
+  --brand-size: clamp(3.75rem, 7.7vw, 6.25rem);
+
+  /* Page frame: content stops growing at --page-max, and every page leaves
+     the same space under the navbar and above the footer. */
+  --page-max: 90rem;
+  --page-top: var(--space-7);
+  --page-bottom: var(--space-8);
+
+  /* Where the timeline's line runs, as a share of the content width. The
+     left column of each row is this wide. Phones narrow it (see below). */
+  --tl-ratio: 0.33;
+}
+
+/* The site has one, light, theme: stop browsers from recolouring it. */
+:root {
+  color-scheme: light;
 }
 
 /* Breakpoints follow Bootstrap's: phone < 576px, small 576-767.98px,
@@ -141,10 +182,33 @@ body {
   background: var(--main-light-color);
 }
 
+/* Room for the scrollbar is kept even when a dialog locks scrolling, so the
+   page doesn't shift sideways when one opens. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* An open dialog (lightbox, contact popup) stops the page behind it from
+   scrolling. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Sticky footer: the page fills at least the screen, so the footer sits at
+   the bottom of short pages instead of floating mid-screen. */
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+app-root > main {
+  flex: 1 0 auto;
+}
+
 *,
 *::before,
 *::after {
-  color: var(--main-dark-color);
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
   box-sizing: border-box;
@@ -158,13 +222,13 @@ input,
 textarea,
 select {
   font: inherit;
+  color: inherit;
 }
 
-a,
-a:link,
-a:visited,
-a:hover,
-a:active {
+/* Links take the colour of their text. :where keeps this weaker than any
+   class, so .btn-primary and friends colour their links without fighting
+   a:link. */
+:where(a, a:link, a:visited, a:hover, a:active) {
   text-decoration: none;
   color: inherit;
 }
@@ -178,10 +242,9 @@ h4,
 h5,
 h6 {
   margin-bottom: var(--space-4);
-  color: var(--main-dark-color);
   font-size: inherit;
   font-weight: inherit;
-  line-height: inherit;
+  line-height: var(--lh-heading);
 }
 
 /* Everything that names or labels a part of the page uses the display face. */
@@ -192,6 +255,8 @@ h4,
 h5,
 h6,
 .item-title,
+.section-title,
+.subheading,
 .tag,
 .nav-link,
 .btn-primary {
@@ -204,15 +269,24 @@ h3,
 h4,
 h5,
 h6,
-.item-title {
+.item-title,
+.section-title,
+.subheading {
   letter-spacing: var(--tracking-heading);
+}
+
+/* Labels set in the display face tighten slightly less than headings. */
+.tag,
+.nav-link,
+.btn-primary {
+  letter-spacing: -0.01em;
 }
 
 .skip-link {
   position: absolute;
   top: -999px;
   left: 0;
-  z-index: 1000;
+  z-index: var(--z-skip);
   padding: var(--space-3) var(--space-4);
   background-color: var(--main-dark-color);
   color: var(--main-light-color);
@@ -232,13 +306,34 @@ h6,
 }
 
 :focus-visible {
-  outline: 3px solid var(--main-red-color);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* After a page change the app moves focus to the page's h1 for screen
+   readers (app.ts); that is not a keyboard focus, so no ring. */
+main h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* A red ring would vanish on a red card, so it turns light there. */
 .custom-card-third :focus-visible {
   outline-color: var(--main-light-color);
+}
+
+/* ---------------------------------------------------------------------------
+   PAGE FRAME
+   ------------------------------------------------------------------------ */
+
+/* The line under the navbar. It is its own element between the header and
+   main (app.html) so it keeps still during page changes, and it comes before
+   main so the page can paint over it: the home portrait reaches up past it. */
+.page-rule {
+  position: relative;
+  height: var(--line);
+  margin-inline: 2%;
+  background-color: var(--main-dark-color);
+  view-transition-name: page-rule;
 }
 
 .content-container {
@@ -247,12 +342,28 @@ h6,
      behind this page's own content, rather than escaping to the document
      root where it would end up behind the body background entirely. */
   position: relative;
-  z-index: 0;
+  z-index: var(--z-base);
   /* Exposed as a custom property (rather than baked into the padding
      shorthand) so .page-spine-divider's left offset can be computed
      against the same inset at every breakpoint below. */
-  --cc-pad: 4rem;
+  --cc-pad: var(--space-8);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
   padding: 0 var(--cc-pad);
+}
+
+/* The same space under the navbar and above the footer on every page that
+   is not a timeline (timeline rows bring their own, see .timeline-item). */
+.page-pad {
+  padding-top: var(--page-top);
+  padding-bottom: var(--page-bottom);
+}
+
+/* Cards in a Bootstrap row keep one gap between them, both ways. */
+.card-grid {
+  --bs-gutter-x: var(--space-5);
+  --bs-gutter-y: var(--space-5);
 }
 
 .no-margin {
@@ -260,24 +371,14 @@ h6,
   padding: 0;
 }
 
-.form-control:focus {
-  border-color: var(--main-red-color);
-  box-shadow: none;
+/* Readable line length for long text. */
+.measure {
+  max-width: 75ch;
 }
 
-iframe {
-  outline: none !important;
-  border: none !important;
-}
-
-iframe:focus {
-  outline: none !important;
-  border: none !important;
-}
-
-.gm-style iframe + div {
-  border: none !important;
-}
+/* ---------------------------------------------------------------------------
+   CARDS AND HEADINGS
+   ------------------------------------------------------------------------ */
 
 .custom-card-primary {
   border: var(--border-heavy) var(--main-dark-color) solid;
@@ -286,6 +387,8 @@ iframe:focus {
   color: var(--main-dark-color);
 }
 
+/* The red card. Its text, links and icons are light: everything inside
+   inherits the colour. */
 .custom-card-third {
   border: var(--border-heavy) var(--main-red-color) solid;
   border-radius: var(--radius-lg);
@@ -293,7 +396,11 @@ iframe:focus {
   color: var(--main-light-color);
 }
 
-/* Shared inner spacing for content cards. */
+.custom-card-third .hover-text {
+  --text-shadow-color: var(--main-dark-color);
+}
+
+/* Shared inner spacing for every content card. */
 .card-padded {
   padding: var(--card-pad);
 }
@@ -305,87 +412,98 @@ iframe:focus {
   margin-bottom: var(--space-4);
 }
 
-.custom-subtitle-1 {
+/* A heading in a bordered pill standing on the timeline's line: the page
+   titles of Projects and Experience and their section headings. */
+.timeline-heading {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 75%;
+}
+
+.section-title {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-heavy) solid var(--main-dark-color);
+  border-radius: var(--radius-lg);
+  background: var(--main-light-color);
   font-size: var(--fs-h1);
   font-weight: var(--fw-heading);
+  text-align: center;
 }
 
-.form-control {
-  border: 1px solid var(--main-red-color);
-}
-
-.hover-text,
-.hover-text-nav,
-.hover-card {
-  position: relative;
-  transition:
-    transform var(--dur-fast) ease,
-    filter var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
-}
-
-/* Text and logos cast their shadow with drop-shadow so it follows the glyph
-   shapes. The offset is in em, so a small link gets a thin shadow and a nav
-   link a thick one. */
-.hover-text,
-.hover-text-nav {
-  --text-lift: max(1.5px, 0.07em);
-  --text-shadow-color: var(--main-red-color);
-}
-
-/* Small, uniform labels that sit in a row (subjects, tech used). */
-.tag {
-  border: var(--border-light) solid var(--main-red-color);
-  border-radius: var(--radius-pill);
-  padding: 0.15em 0.7em;
+/* A small red heading inside a card (a project's "Features", "Use case"). */
+.subheading {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
   color: var(--main-red-color);
-  font-size: var(--fs-sm);
-  font-weight: 600;
 }
 
 .item-title {
   font-size: var(--fs-h3);
   font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
   display: inline-block;
 }
 
-/* One row of the Experience and Projects timelines: .left-part, a divider
-   and .right-part side by side, or a divider and a centred card. */
-.timeline-item {
-  position: relative;
-  display: table;
-  table-layout: fixed;
-  width: 100%;
-  padding: var(--space-7) 0;
+.item-company {
+  font-size: var(--fs-body);
 }
 
-.timeline-item-top {
-  padding-top: var(--space-9);
-  padding-bottom: var(--space-6);
+.text-inside-description {
+  font-size: var(--fs-body);
+  text-wrap: pretty;
 }
 
-.timeline-item-bottom {
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-9);
+/* Small, uniform labels that sit in a row (subjects, tech used). */
+.tag {
+  display: inline-block;
+  border: var(--border-light) solid var(--main-red-color);
+  border-radius: var(--radius-pill);
+  padding: 0.15em 0.7em;
+  color: var(--main-red-color);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-body);
+  white-space: nowrap;
 }
 
-.left-part {
-  width: 33%;
-  display: table-cell;
-  padding-left: var(--space-3);
-  padding-right: var(--space-5);
-  min-height: 100%;
-  text-align: right;
-  vertical-align: top;
+/* The leaf logo. The SVG is only its shape (a mask); the colour is the
+   site's dark, so it follows the variable like everything else. Size it with
+   a width or a height; the other side follows the logo's proportions. */
+.brand-logo {
+  display: block;
+  vertical-align: middle;
+  aspect-ratio: 187.52 / 189.61;
+  background-color: currentColor;
+  color: var(--main-dark-color);
+  -webkit-mask: url('/assets/DanFrunzaLogo_Mini.svg') center / contain no-repeat;
+  mask: url('/assets/DanFrunzaLogo_Mini.svg') center / contain no-repeat;
 }
 
-/* One look for every primary button, whether it is a <button> or a link
-   styled as one. It stands on its own, without Bootstrap's .btn, so every
-   button shares the same focus ring, hover and disabled state. */
+/* ---------------------------------------------------------------------------
+   FORMS
+   ------------------------------------------------------------------------ */
+
+.form-control:focus {
+  border-color: var(--main-red-color);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   BUTTONS
+   One look for every button, whether a <button> or a link styled as one. It
+   stands on its own, without Bootstrap's .btn. .btn-secondary is the outline
+   variant (add it next to .btn-primary). Hover and press come last in the
+   file, so they win over the variant without !important.
+   ------------------------------------------------------------------------ */
+
 .btn-primary {
   display: inline-block;
   text-align: center;
-  line-height: 1.5;
+  line-height: var(--lh-body);
   user-select: none;
   border: var(--border-md) var(--main-dark-color) solid;
   background-color: var(--main-dark-color);
@@ -396,218 +514,55 @@ iframe:focus {
   font-size: var(--fs-h3);
   cursor: pointer;
   transition:
-    color var(--dur-fast) ease,
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease,
-    transform var(--dur-fast) ease;
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
-/* Links styled as buttons: a:link's "color: inherit" would otherwise win and
-   paint the label dark on the dark button. */
-.btn-primary:link,
-.btn-primary:visited {
-  color: var(--main-light-color);
+.btn-secondary {
+  background-color: transparent;
+  color: var(--main-dark-color);
 }
 
-/* The global * rule gives every element the dark colour; inside a button the
-   icon and label must follow the button's own colour instead. */
-.btn-primary * {
-  color: inherit;
+.btn-primary:disabled,
+.btn-primary[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-primary:disabled {
-  opacity: 0.65;
   pointer-events: none;
 }
 
-/* The leaf logo. The SVG is only its shape (a mask); the colour is the
-   site's dark, so it follows the variable like everything else. Size it with
-   a width or a height; the other side follows the logo's proportions. */
-.brand-logo {
-  display: block;
-  vertical-align: middle;
-  aspect-ratio: 187.52 / 189.61;
-  background-color: var(--main-dark-color);
-  -webkit-mask: url('/assets/DanFrunzaLogo_Mini.svg') center / contain no-repeat;
-  mask: url('/assets/DanFrunzaLogo_Mini.svg') center / contain no-repeat;
-}
+/* ---------------------------------------------------------------------------
+   HOVER GESTURE
+   The site's one hover gesture: the element lifts towards the top left and
+   leaves a hard red shadow where it was.
+   ------------------------------------------------------------------------ */
 
-.img-primary {
-  border-radius: var(--radius-md);
-  border: var(--border-heavy) var(--main-red-color) solid;
-}
-
-.right-part {
-  width: 67%;
-  display: table-cell;
-  padding-left: var(--space-5);
-  padding-right: var(--space-5);
-  vertical-align: top;
-}
-
-/* The timeline's vertical line. .divider adds a pulsing dot level with the
-   row's title; .divider-top lowers the dot for the first row, which has more
-   space above it. */
-.divider,
-.divider-card {
-  position: absolute;
-  top: 0;
-  left: 33%;
-  bottom: 0;
-  width: var(--line);
-  background-color: var(--main-dark-color);
-}
-
-.divider::after {
-  content: '';
-  display: block;
-  margin-top: 4rem;
-  width: 1rem;
-  height: 1rem;
-  margin-left: -0.45rem;
-  border-radius: 0.5rem;
-  border: var(--line) solid;
-  color: var(--main-red-color);
-  background-color: var(--main-light-color);
-  animation: pulseAnimation 1.6s infinite;
-}
-
-.divider-top::after {
-  margin-top: 7rem;
-}
-
-.page-spine-divider {
-  /* .divider/.divider-card on the experience/projects pages sit at left:33%
-     of .timeline-item, which has no horizontal padding of its
-     own, so their 33% is relative to content-container's inner content
-     width, offset by content-container's own padding. This element instead
-     sits directly inside content-container, where percentages resolve
-     against the full padding box, so the same formula is reproduced with
-     calc() to land on the exact same pixel at every breakpoint. */
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--cc-pad) + (100% - 2 * var(--cc-pad)) * 0.33);
-  width: var(--line);
-  padding: 0;
-  margin: 0;
-  background-color: var(--main-dark-color);
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Shared scroll-reveal: any element with this class slides up into place as
-   it enters the viewport. Only the home page uses it; the other pages stay
-   still while scrolling. Kept off structural divider
-   elements (.divider/.divider-card/.page-spine-divider) since those need to
-   stay put so adjacent rows' segments still line up into a continuous line
-   while a row is mid-animation. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-reveal {
-      animation: reveal-up ease-out both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-  }
-}
-
-@keyframes reveal-up {
-  /* No opacity here (see note above this block): translate + scale alone
-     already reads as a gentle "settle into place" without ever making the
-     element see-through. */
-  from {
-    transform: translateY(3.5rem) scale(0.96);
-  }
-
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
-
-.experience-card-title {
+.hover-text,
+.hover-card {
   position: relative;
-  font-size: var(--fs-h1);
-  font-weight: var(--fw-heading);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 75%;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    filter var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.projects-card-container {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  padding: 0 var(--space-8);
-}
-
-.text-inside-description {
-  font-size: var(--fs-body);
-  text-wrap: balance;
-}
-
-.item-company {
-  font-size: var(--fs-body);
-}
-
-/* MEDIUM AND LARGE SCREENS: */
-@media only screen and (min-width: 768px) and (max-width: 1199.98px) {
-  .content-container {
-    --cc-pad: 2rem;
-  }
-}
-
-/* SMALL SCREENS: */
-@media only screen and (min-width: 576px) and (max-width: 767.98px) {
-  .experience-card-title {
-    width: 100%;
-  }
-
-  .content-container {
-    --cc-pad: 1rem;
-  }
-
-  .projects-card-container {
-    padding: 0 var(--space-6);
-  }
-}
-
-/* PHONES: */
-@media only screen and (max-width: 575.98px) {
-  .content-container {
-    --cc-pad: 0rem;
-  }
-
-  .experience-card-title {
-    width: 100%;
-  }
-
-  .projects-card-container {
-    padding: 0 var(--space-4);
-  }
-}
-
-@keyframes pulseAnimation {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.4);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+/* Text and logos cast their shadow with drop-shadow so it follows the glyph
+   shapes. The offset is in em, so a small link gets a thin shadow and a nav
+   link a thick one. */
+.hover-text {
+  --text-lift: max(1.5px, 0.07em);
+  --text-shadow-color: var(--main-red-color);
 }
 
 @media (pointer: fine) {
-  .hover-text:hover,
-  .hover-text-nav:hover {
+  .hover-text:hover {
     transform: translate(
       calc(-1 * var(--text-lift)),
       calc(-1 * var(--text-lift))
@@ -623,75 +578,411 @@ iframe:focus {
   }
 
   .btn-primary:hover {
-    background-color: var(--main-light-color) !important;
-    border-color: var(--main-red-color) !important;
-    color: var(--main-red-color) !important;
+    background-color: var(--main-light-color);
+    border-color: var(--main-red-color);
+    color: var(--main-red-color);
     transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
     box-shadow: var(--lift-shadow);
   }
 
   .btn-primary:active {
-    background-color: var(--main-red-color) !important;
-    border-color: var(--main-light-color) !important;
-    color: var(--main-light-color) !important;
+    background-color: var(--main-red-color);
+    border-color: var(--main-light-color);
+    color: var(--main-light-color);
     transform: translate(0, 0);
     box-shadow: 0 0 0 var(--main-red-color);
+    transition-duration: var(--dur-press);
+  }
+
+  .btn-primary[aria-disabled='true']:hover,
+  .btn-primary[aria-disabled='true']:active {
+    background-color: var(--main-dark-color);
+    border-color: var(--main-dark-color);
+    color: var(--main-light-color);
+    transform: none;
+    box-shadow: none;
   }
 }
 
 /* On touch screens a press shows the shadow without the lift, so the
    element seems to sink into it under the finger. */
 @media (hover: none), (pointer: coarse) {
-  .hover-text:active,
-  .hover-text-nav:active {
+  .hover-text:active {
     filter: drop-shadow(
       var(--text-lift) var(--text-lift) 0 var(--text-shadow-color)
     );
+    transition-duration: var(--dur-press);
   }
 
   .hover-card:active {
     box-shadow: var(--lift-shadow);
+    transition-duration: var(--dur-press);
   }
 
   .btn-primary:active {
-    background-color: var(--main-light-color) !important;
-    border-color: var(--main-red-color) !important;
-    color: var(--main-red-color) !important;
+    background-color: var(--main-light-color);
+    border-color: var(--main-red-color);
+    color: var(--main-red-color);
     transform: scale(0.97);
+    transition-duration: var(--dur-press);
+  }
+
+  .btn-primary[aria-disabled='true']:active {
+    background-color: var(--main-dark-color);
+    border-color: var(--main-dark-color);
+    color: var(--main-light-color);
+    transform: none;
   }
 }
 
-/* Page changes: the old page fades away and the new one rises into place.
-   The header gets its own snapshot so it stays still while the page moves. */
-header {
+/* ---------------------------------------------------------------------------
+   TIMELINE
+   One row of the Experience and Projects timelines: .left-part, a divider
+   and .right-part side by side, or a divider and a centred card or heading.
+   The line runs at --tl-ratio of the content width on every page.
+   ------------------------------------------------------------------------ */
+
+.timeline-item {
   position: relative;
-  z-index: 10;
-  view-transition-name: site-header;
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  padding: var(--space-7) 0;
+  /* The height of the first line of the row's title (.item-title in
+     .right-part). The dot and the first line of .left-part are centred on
+     it, so the three sit on one line whatever the screen size. */
+  --tl-line: calc(var(--fs-h3) * var(--lh-heading));
 }
 
-/* The line under the navbar. It belongs to main rather than the header so
-   the page can paint over it: the home portrait reaches up past it, and the
-   header's own layer (z-index 10) would otherwise cut across the head. */
-main {
-  position: relative;
+/* The title is a block, so its first line starts exactly at the top of the
+   column (an inline-block would sit on the paragraph's baseline instead). */
+.right-part .item-title {
+  display: block;
 }
 
-main::before {
-  content: '';
+/* A row of tags in the left column: its first row of tags is centred on the
+   title's first line. A tag is --fs-sm text at --lh-body plus 0.15em
+   padding and a border above and below. */
+.timeline-tags {
+  margin-top: calc(
+    (
+        var(--tl-line) -
+          (var(--fs-sm) * (var(--lh-body) + 0.3) + 2 * var(--border-light))
+      ) /
+      2
+  );
+}
+
+.timeline-item-top {
+  padding-top: var(--page-top);
+}
+
+.timeline-item-bottom {
+  padding-bottom: var(--page-bottom);
+}
+
+.left-part {
+  width: calc(var(--tl-ratio) * 100%);
+  display: table-cell;
+  padding-left: var(--space-3);
+  padding-right: var(--space-5);
+  min-height: 100%;
+  text-align: right;
+  vertical-align: top;
+}
+
+.right-part {
+  width: calc((1 - var(--tl-ratio)) * 100%);
+  display: table-cell;
+  padding-left: var(--space-5);
+  padding-right: var(--space-5);
+  vertical-align: top;
+}
+
+/* The timeline's vertical line. .divider adds a dot level with the row's
+   title; .divider-top lowers the dot for a first row with more space above
+   it. */
+.divider,
+.divider-card {
   position: absolute;
   top: 0;
-  left: 2%;
-  width: 96%;
-  height: var(--line);
+  left: calc(var(--tl-ratio) * 100%);
+  bottom: 0;
+  width: var(--line);
   background-color: var(--main-dark-color);
 }
 
-::view-transition-old(root) {
-  animation: page-out 0.18s ease-in both;
+.divider::after {
+  --dot: 1rem;
+  content: '';
+  display: block;
+  margin-top: calc(var(--space-7) + (var(--tl-line) - var(--dot)) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  margin-left: calc(var(--line) / 2 - var(--dot) / 2);
+  border-radius: 50%;
+  border: var(--line) solid var(--main-red-color);
+  background-color: var(--main-light-color);
 }
 
+.divider-top::after {
+  margin-top: calc(var(--page-top) + (var(--tl-line) - var(--dot)) / 2);
+}
+
+.page-spine-divider {
+  /* .divider/.divider-card sit at --tl-ratio of .timeline-item, which has no
+     horizontal padding of its own, so their offset is relative to
+     content-container's inner width, shifted by its padding. This element
+     sits directly inside content-container, where percentages resolve
+     against the full padding box, so the same formula is reproduced with
+     calc() to land on the exact same pixel at every breakpoint. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--cc-pad) + (100% - 2 * var(--cc-pad)) * var(--tl-ratio));
+  width: var(--line);
+  padding: 0;
+  margin: 0;
+  background-color: var(--main-dark-color);
+  pointer-events: none;
+  z-index: var(--z-behind);
+}
+
+.projects-card-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--space-8);
+}
+
+/* ---------------------------------------------------------------------------
+   SCROLL REVEAL
+   Any element with .scroll-reveal slides up into place as it enters the
+   viewport. Set --i (0, 1, 2...) on side-by-side elements to stagger them.
+   Kept off structural divider elements (.divider/.divider-card/
+   .page-spine-divider) since those need to stay put so adjacent rows'
+   segments still line up into a continuous line. The range ends a fixed
+   distance after the element's top enters, so tall cards finish early and
+   elements near the end of the page always finish before the page runs out.
+   ------------------------------------------------------------------------ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 4vh) entry
+        calc(30vh + var(--i, 0) * 4vh);
+    }
+  }
+}
+
+@keyframes reveal-up {
+  /* No opacity: translate + scale alone read as a gentle "settle into
+     place" without ever making the element see-through. Individual
+     properties, so a hover transform on the same element still works. */
+  from {
+    translate: 0 2.5rem;
+    scale: 0.97;
+  }
+
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   DIALOGS
+   Add .dialog-animated to a <dialog>: it and its backdrop fade in when
+   opened and out when closed. Set --dialog-from to a scale (e.g. 0.95) to
+   also grow it in.
+   ------------------------------------------------------------------------ */
+.dialog-animated,
+.dialog-animated::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    scale var(--dur) var(--ease-out),
+    overlay var(--dur) allow-discrete,
+    display var(--dur) allow-discrete;
+}
+
+.dialog-animated {
+  scale: var(--dialog-from, 1);
+}
+
+.dialog-animated[open],
+.dialog-animated[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .dialog-animated[open],
+  .dialog-animated[open]::backdrop {
+    opacity: 0;
+  }
+
+  .dialog-animated[open] {
+    scale: var(--dialog-from, 1);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   BREAKPOINTS
+   Bootstrap's: phone < 576px, small 576-767.98px, medium 768-991.98px,
+   large 992-1199.98px, very large >= 1200px.
+   ------------------------------------------------------------------------ */
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .content-container {
+    --cc-pad: var(--space-6);
+  }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .timeline-heading {
+    width: 100%;
+  }
+
+  .content-container {
+    --cc-pad: var(--space-4);
+  }
+
+  .projects-card-container {
+    padding: 0 var(--space-6);
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* The timeline's line moves left, giving the text column three quarters
+     of the screen. */
+  :root {
+    --brand-size: 4.375rem;
+    --tl-ratio: 0.25;
+    --page-top: var(--space-6);
+    --page-bottom: var(--space-7);
+  }
+
+  .content-container {
+    --cc-pad: 0rem;
+  }
+
+  .timeline-heading {
+    width: 100%;
+  }
+
+  .section-title {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  /* Narrow columns: a long tag may break onto two even lines rather than
+     run off the screen. */
+  .tag {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .left-part {
+    padding-left: var(--space-2);
+    padding-right: var(--space-3);
+  }
+
+  .right-part {
+    padding-left: var(--space-4);
+    padding-right: var(--space-3);
+  }
+
+  .projects-card-container {
+    padding: 0 var(--space-4);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   PAGE CHANGES (router View Transitions, see app.config.ts)
+   The header, the line under it and the root stay still; only the page
+   (main) changes: the old page fades away and the new one rises into place,
+   sideways when moving through the nav order. The footer slides to its new
+   place.
+   ------------------------------------------------------------------------ */
+header {
+  position: relative;
+  z-index: var(--z-header);
+  view-transition-name: site-header;
+}
+
+main {
+  position: relative;
+  view-transition-name: page;
+}
+
+app-footer {
+  display: block;
+  view-transition-name: site-footer;
+}
+
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: page-in 0.4s ease-out both;
+  animation: none;
+}
+
+/* Pages differ in height; the page snapshot keeps its own size instead of
+   stretching between the two. */
+::view-transition-group(page) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(page) {
+  animation: page-out var(--dur-exit) var(--ease-in) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in var(--dur) var(--ease-out) both;
+}
+
+/* The red bar under the active nav link slides to the new page's link. */
+::view-transition-group(nav-indicator) {
+  animation-duration: var(--dur);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-group(site-footer) {
+  animation-duration: var(--dur);
+  animation-timing-function: var(--ease-out);
+}
+
+html:active-view-transition-type(forward)::view-transition-new(page) {
+  animation-name: page-in-forward;
+}
+
+html:active-view-transition-type(back)::view-transition-new(page) {
+  animation-name: page-in-back;
+}
+
+/* Projects lightbox: a thumbnail grows into the full-size screenshot and
+   back (projects.component.ts, openImage/closeLightbox). The image stays
+   above the dialog's dim whichever way it goes, the dim fades at the same
+   pace, and the page underneath keeps still (html.lightbox-morph is set
+   only while that transition runs). */
+::view-transition-group(lightbox-shot) {
+  z-index: 1;
+}
+
+::view-transition-group(lightbox-shot),
+::view-transition-old(lightbox-shot),
+::view-transition-new(lightbox-shot),
+::view-transition-group(projects-lightbox),
+::view-transition-old(projects-lightbox),
+::view-transition-new(projects-lightbox) {
+  animation-duration: var(--dur);
+  animation-timing-function: var(--ease-out);
+}
+
+html.lightbox-morph::view-transition-old(page),
+html.lightbox-morph::view-transition-new(page) {
+  animation: none;
 }
 
 @keyframes page-out {
@@ -703,28 +994,57 @@ main::before {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    translate: 0 calc(var(--rise) / 2);
   }
 }
 
+@keyframes page-in-forward {
+  from {
+    opacity: 0;
+    translate: var(--rise) 0;
+  }
+}
+
+@keyframes page-in-back {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--rise)) 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   REDUCED MOTION
+   One policy for the whole site: every transition and animation finishes at
+   once (state changes still happen, they just don't move), and page changes
+   are instant. Scroll-driven effects are gated with no-preference where they
+   are declared, since their timing comes from scrolling, not duration.
+   ------------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-  .divider::after {
-    animation: none;
+  :root {
+    --dur-press: 1ms;
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+    --dur-enter: 1ms;
+    --dur-exit: 1ms;
+    --stagger: 0ms;
   }
 
-  .hover-text,
-  .hover-text-nav,
-  .hover-card {
-    transition: none;
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-
-  .btn-primary {
-    transition: none;
   }
 }
